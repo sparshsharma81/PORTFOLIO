@@ -3,7 +3,7 @@ import { profile } from '../../data/profile.js'
 import { asset, downloadFile } from '../../lib/browser.js'
 import { THEMES } from '../../hooks/useTheme.js'
 
-const OPENABLE = ['aura', 'wow', 'educonnect', 'chat', 'job-portal']
+const OPENABLE = ['aura', 'wow', 'educonnect', 'carecall', 'chat', 'job-portal']
 
 const HELP = [
   ['whoami', '', 'who I am'],
@@ -23,16 +23,17 @@ const PROJECT_LIST = [
   ['aura/', 'Instagram-style social app', true],
   ['wow/', 'Jira-style workspace', true],
   ['educonnect/', 'student–mentor platform', true],
+  ['carecall/', 'telemedicine platform', true],
   ['chat/', 'private messenger + AI', true],
   ['job-portal/', 'Spring Boot hiring app', false],
 ]
 
 const CLOC = [
-  ['JavaScript', '161', '15,343'],
+  ['JavaScript', '217', '21,353'],
   ['TypeScript', '143', '8,093'],
-  ['CSS + HTML', '25', '1,921'],
+  ['CSS + HTML', '26', '2,117'],
   ['Java', '14', '503'],
-  ['Prisma', '1', '114'],
+  ['Prisma', '2', '228'],
 ]
 
 const clocRow = ([lang, files, lines]) => `${lang.padEnd(12)}${files.padStart(6)}${lines.padStart(9)}`
@@ -88,12 +89,12 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       (args[0] || '').toLowerCase() === 'log'
         ? [
             <>
-              <A>535 commits</A> across <A>8</A> solo repos
+              <A>560 commits</A> across <A>9</A> solo repos
             </>,
             <>
               Jul 2024 → May 2026, <A>23 months</A> in a row
             </>,
-            <M>busiest month: Jun 2025 (EduConnect, 86 commits)</M>,
+            <M>busiest month: Jun 2025 (EduConnect + CareCall, 129 commits)</M>,
             <>
               <M>see the heatmap:</M> <C>open activity</C>
             </>,

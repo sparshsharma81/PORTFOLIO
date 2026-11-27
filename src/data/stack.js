@@ -1,15 +1,15 @@
 // Skills with context: where each one was used and since when.
 
 export const coreStack = [
-  { skill: 'JavaScript', usedIn: 'SpicyTaste, Chat, EduConnect, BEE, Aura++', since: 2024 },
-  { skill: 'React', usedIn: 'Chat, Aura++, EduConnect, WOW', since: 2025 },
+  { skill: 'JavaScript', usedIn: 'SpicyTaste, Chat, EduConnect, CareCall, BEE, Aura++', since: 2024 },
+  { skill: 'React', usedIn: 'Chat, Aura++, EduConnect, CareCall, WOW', since: 2025 },
   { skill: 'Node.js and Express', usedIn: 'Chat, BEE, Aura++', since: 2025 },
   { skill: 'MongoDB', usedIn: 'Chat, BEE, Aura++', since: 2025 },
   { skill: 'Socket.IO', usedIn: 'Chat, Aura++', since: 2025 },
-  { skill: 'Next.js', usedIn: 'EduConnect, WOW', since: 2025 },
+  { skill: 'Next.js', usedIn: 'EduConnect, CareCall, WOW', since: 2025 },
   { skill: 'TypeScript', usedIn: 'WOW, internship at Bajaj Finserv Health', since: 2026 },
   { skill: 'Java', usedIn: 'Java guide, Job portal', since: 2024 },
-  { skill: 'Tailwind CSS', usedIn: 'Chat, Aura++, EduConnect, WOW', since: 2025 },
+  { skill: 'Tailwind CSS', usedIn: 'Chat, Aura++, EduConnect, CareCall, WOW', since: 2025 },
 ]
 
 export const alsoShipped = [
@@ -20,16 +20,16 @@ export const alsoShipped = [
   { area: 'also', items: 'Python, C and C++, Git, Postman, Linux' },
 ]
 
-// Non-blank lines in the five main repos, excluding dependencies,
+// Non-blank lines in the six main repos, excluding dependencies,
 // build output and generated UI components.
 export const cloc = {
-  repos: 'aura wow educonnect chat job-portal',
+  repos: 'aura wow educonnect carecall chat job-portal',
   rows: [
-    { language: 'JavaScript', files: 161, lines: 15343 },
+    { language: 'JavaScript', files: 217, lines: 21353 },
     { language: 'TypeScript', files: 143, lines: 8093 },
-    { language: 'CSS', files: 7, lines: 1157 },
+    { language: 'CSS', files: 8, lines: 1353 },
     { language: 'HTML', files: 18, lines: 764 },
     { language: 'Java', files: 14, lines: 503 },
-    { language: 'Prisma', files: 1, lines: 114 },
+    { language: 'Prisma', files: 2, lines: 228 },
   ],
 }

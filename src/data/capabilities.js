@@ -4,7 +4,7 @@ export const capabilities = [
   {
     icon: '</>',
     title: 'End-to-end products',
-    text: 'Schema, API, UI and deployment for every feature. All eight of my repos are solo builds.',
+    text: 'Schema, API, UI and deployment for every feature. All nine of my repos are solo builds.',
     evidence: [
       { label: 'WOW', id: 'p-wow' },
       { label: 'EduConnect', id: 'p-educonnect' },
@@ -24,6 +24,7 @@ export const capabilities = [
     title: 'Auth, roles and payments',
     text: 'JWT in HTTP-only cookies, Clerk with role-based access, and credit-based plans.',
     evidence: [
+      { label: 'CareCall', id: 'p-carecall' },
       { label: 'EduConnect', id: 'p-educonnect' },
       { label: 'Job portal', id: 'p-job-portal' },
     ],

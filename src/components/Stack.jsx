@@ -69,7 +69,7 @@ export default function Stack() {
               <span />
             </div>
             <p className="cloc-note">
-              Non-blank lines in my five main repos. Dependencies, build output and generated UI components are excluded.
+              Non-blank lines in my six main repos. Dependencies, build output and generated UI components are excluded.
             </p>
           </div>
         </div>

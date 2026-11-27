@@ -24,8 +24,8 @@ export const profile = {
 
 // The three numbers under the name in the hero. Each links to its evidence.
 export const proof = [
-  { value: '5', label: 'live apps', href: '#work' },
-  { value: '535', label: 'commits, 8 repos', href: '#activity' },
+  { value: '6', label: 'live apps', href: '#work' },
+  { value: '560', label: 'commits, 9 repos', href: '#activity' },
   { value: '28', label: 'design diagrams', href: '#p-wow' },
 ]
 

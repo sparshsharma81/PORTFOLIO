@@ -197,6 +197,66 @@ export const projects = [
     keywords: 'edu mentor nextjs prisma vonage',
   },
   {
+    id: 'carecall',
+    name: 'CareCall',
+    live: true,
+    tagline: 'Telemedicine and doctor appointment platform',
+    built: 'solo build · 25 commits · Jun 2025',
+    description:
+      'Patients find verified doctors across 16 specialties, book a 30-minute slot with credits and meet over in-browser video. Doctors set their hours and cash out earnings, and admins verify every doctor first.',
+    tags: ['Next.js 15', 'React 19', 'Prisma', 'PostgreSQL', 'Clerk', 'Vonage Video', 'shadcn/ui', 'Zod'],
+    flow: ['Next.js server actions', '⇄', 'Prisma', '⇄', 'PostgreSQL', '+', 'Clerk', '+', 'Vonage'],
+    views: [
+      {
+        file: 'landing.png',
+        src: 'assets/carecall-app.webp',
+        width: 1400,
+        height: 800,
+        alt: 'CareCall landing page with the headline Expert care, wherever you are, and Get Started and Find Doctors buttons',
+      },
+      {
+        file: 'pricing.png',
+        src: 'assets/carecall-pricing.webp',
+        width: 1400,
+        height: 800,
+        alt: 'CareCall pricing page with Basic, Standard and Premium consultation credit plans',
+      },
+    ],
+    readme: [
+      {
+        title: 'what it does',
+        items: [
+          'Patients browse verified doctors by specialty and book open 30-minute slots up to four days ahead',
+          'Each consultation costs 2 credits, from a free, Standard or Premium plan that refills monthly',
+          'Doctor and patient join a Vonage video room that opens 30 minutes before the appointment',
+          'Doctors set availability, track earnings and request PayPal payouts; admins verify credentials and approve payouts',
+        ],
+      },
+      {
+        title: 'how it works',
+        items: [
+          'Next.js 15 App Router with server actions in place of a separate API',
+          'Prisma over PostgreSQL models users, availability, appointments, credit transactions and payouts',
+          'Booking rejects overlapping appointments, then deducts credits and creates the video session in one transaction',
+          'Clerk handles sign-in, roles (patient, doctor, admin) and plan checks, and middleware guards every private route',
+        ],
+      },
+      {
+        title: 'business rules',
+        items: [
+          'One credit is worth $10: $8 goes to the doctor and $2 is the platform fee',
+          'Doctors stay pending until an admin reviews their credentials',
+        ],
+      },
+    ],
+    demo: 'https://sparsh3.vercel.app',
+    links: [
+      { label: 'Live demo', href: 'https://sparsh3.vercel.app' },
+      { label: 'Source', href: 'https://github.com/sparshsharma81/carecall' },
+    ],
+    keywords: 'carecall care call doctor health healthcare telemedicine appointment nextjs prisma vonage clerk',
+  },
+  {
     id: 'chat',
     name: 'Chat',
     live: true,
@@ -301,6 +361,7 @@ export const archive = [
   { year: 2025, name: 'Job portal', stack: ['Spring Boot', 'JPA', 'MySQL', 'Thymeleaf'], commits: 2, code: 'https://github.com/sparshsharma81/Job-Application-' },
   { year: 2025, name: 'Aura++', stack: ['React', 'Redux', 'Express', 'MongoDB', 'Socket.IO'], commits: 76, live: 'https://sparshaura.vercel.app', code: 'https://github.com/sparshsharma81/Aura' },
   { year: 2025, name: 'BEE', stack: ['Node.js', 'Express', 'MongoDB', 'Docker', 'AWS'], commits: 70, code: 'https://github.com/sparshsharma81/BEE' },
+  { year: 2025, name: 'CareCall', stack: ['Next.js', 'Prisma', 'PostgreSQL', 'Clerk', 'Vonage'], commits: 25, live: 'https://sparsh3.vercel.app', code: 'https://github.com/sparshsharma81/carecall' },
   { year: 2025, name: 'EduConnect', stack: ['Next.js', 'Prisma', 'PostgreSQL', 'Clerk', 'Vonage'], commits: 97, live: 'https://sparsh2.vercel.app', code: 'https://github.com/sparshsharma81/EduConnect' },
   { year: 2025, name: 'Chat', stack: ['React', 'Zustand', 'Express', 'Socket.IO', 'MongoDB'], commits: 92, live: 'https://sparshsharma.vercel.app', code: 'https://github.com/sparshsharma81/chat' },
   { year: 2024, name: 'Java guide', stack: ['Java', 'data structures', 'interview prep'], commits: 71, code: 'https://github.com/sparshsharma81/JAVA' },
