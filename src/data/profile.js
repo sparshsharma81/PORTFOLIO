@@ -13,6 +13,8 @@ export const profile = {
   email: 'sparshs1790@gmail.com',
   github: { handle: 'sparshsharma81', url: 'https://github.com/sparshsharma81' },
   linkedin: { handle: 'sparsh-sharma', url: 'https://www.linkedin.com/in/sparsh-sharma-7a4449296' },
+  // The PDF lives in public/. To update it, replace that file and bump `updated`.
+  resume: { file: 'Sparsh_Sharma_Resume.pdf', updated: 'Nov 2026', pages: 1 },
   location: 'Punjab, India',
   timeZone: 'Asia/Kolkata',
   availability: 'Open to internships and graduate software engineering roles. Email is the fastest way to reach me.',

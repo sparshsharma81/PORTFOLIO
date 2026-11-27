@@ -5,7 +5,7 @@ import { M, Prompt } from './terminal/spans.jsx'
 import TitleBar from './TitleBar.jsx'
 import './Terminal.css'
 
-const CHIPS = ['help', 'git log', 'theme green', 'contact', 'sudo hire sparsh']
+const CHIPS = ['help', 'resume', 'git log', 'theme green', 'sudo hire sparsh']
 
 export default function Terminal() {
   const actions = usePortfolio()

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { navLinks } from '../data/profile.js'
 import { usePortfolio } from '../context/portfolio.js'
 import { useActiveSection } from '../hooks/useScroll.js'
+import ResumeLink from './ResumeLink.jsx'
 import './Nav.css'
 
 const SECTION_IDS = navLinks.map((link) => link.id)
@@ -31,6 +32,9 @@ export default function Nav() {
             </li>
           ))}
         </ul>
+        <ResumeLink className="resume-btn">
+          <span>resume</span>
+        </ResumeLink>
         <button className="pal-btn" type="button" onClick={openPalette} aria-haspopup="dialog" aria-label="Open command palette">
           <span className="lbl">search</span>
           <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>

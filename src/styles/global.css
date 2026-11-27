@@ -270,6 +270,16 @@ kbd {
   color: var(--on-amber);
 }
 
+/* button with a leading icon (resume download) */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dl-icon {
+  flex: none;
+}
+
 /* ---------- sections ---------- */
 .sec {
   padding: 96px 0;

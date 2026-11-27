@@ -1,10 +1,13 @@
 import { profile } from '../data/profile.js'
 import { projects } from '../data/projects.js'
-import { copyText, openExternal } from './browser.js'
+import { asset, copyText, downloadFile, openExternal } from './browser.js'
 
 /** Everything the command palette (Ctrl/⌘ K) can do, grouped for display. */
 export function buildPaletteItems({ jumpTo, focusProject, setTheme }) {
   const items = [
+    { group: 'Resume', label: 'Download resume', hint: `PDF, updated ${profile.resume.updated}`, keywords: 'cv resume pdf download recruiter hire', run: () => downloadFile(profile.resume.file) },
+    { group: 'Resume', label: 'View resume', hint: 'opens the PDF in a new tab', keywords: 'cv resume pdf open view', run: () => openExternal(asset(profile.resume.file)) },
+
     { group: 'Go to', label: 'Projects', hint: 'section', keywords: 'work', run: () => jumpTo('work') },
     { group: 'Go to', label: 'All projects table', hint: 'archive', keywords: 'archive list year', run: () => jumpTo('archive') },
     { group: 'Go to', label: 'About', hint: 'section', keywords: 'whoami bio', run: () => jumpTo('about') },

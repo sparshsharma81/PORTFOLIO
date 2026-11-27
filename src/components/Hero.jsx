@@ -1,5 +1,7 @@
 import { profile, proof } from '../data/profile.js'
 import Terminal from './Terminal.jsx'
+import { resumeUrl } from '../lib/browser.js'
+import ResumeLink from './ResumeLink.jsx'
 import './Hero.css'
 
 export default function Hero() {
@@ -21,16 +23,17 @@ export default function Hero() {
           <p className="lede">{profile.lede}</p>
           <p className="lede-sub">{profile.sub}</p>
           <div className="cta">
-            <a className="btn primary" href="#work">
+            <ResumeLink className="btn primary btn-icon" />
+            <a className="btn" href="#work">
               See my work
-            </a>
-            <a className="btn" href="#contact">
-              Contact me
             </a>
             <div className="socials">
               <a href={profile.github.url}>GitHub</a>
               <a href={profile.linkedin.url}>LinkedIn</a>
               <a href={`mailto:${profile.email}`}>Email</a>
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
+                View PDF
+              </a>
             </div>
           </div>
           <div className="proof">

@@ -73,3 +73,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* "download" pill next to the resume link reuses the copy-button look */
+.clist a.copy {
+  color: var(--muted);
+  text-decoration: none;
+}
+.clist a.copy:hover {
+  color: var(--amber);
+}

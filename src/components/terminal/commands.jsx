@@ -1,5 +1,6 @@
 import { A, C, M, R, V } from './spans.jsx'
 import { profile } from '../../data/profile.js'
+import { asset, downloadFile } from '../../lib/browser.js'
 import { THEMES } from '../../hooks/useTheme.js'
 
 const OPENABLE = ['aura', 'wow', 'educonnect', 'chat', 'job-portal']
@@ -12,6 +13,7 @@ const HELP = [
   ['skills', '', 'my stack'],
   ['cloc', '', 'lines of code'],
   ['theme', '<name>', 'amber, green or paper'],
+  ['resume', '', 'download my resume (PDF)'],
   ['contact', '', 'how to reach me'],
   ['clear', '', 'clear the screen'],
 ]
@@ -183,11 +185,20 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       </>,
     ],
 
-    resume: () => [
-      <>
-        <M>Resume available on request:</M> <A>{profile.email}</A>
-      </>,
-    ],
+    resume: () => {
+      setTimeout(() => downloadFile(profile.resume.file), 250)
+      return [
+        <>
+          downloading <C>{profile.resume.file}</C>… <M>(updated {profile.resume.updated})</M>
+        </>,
+        <>
+          <M>no download?</M>{' '}
+          <a className="a" href={asset(profile.resume.file)} target="_blank" rel="noopener noreferrer">
+            open the PDF
+          </a>
+        </>,
+      ]
+    },
 
     sudo: (args) =>
       args.join(' ').includes('hire')
@@ -197,7 +208,7 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
               <A>Access granted.</A> Sparsh has been added to your shortlist.
             </>,
             <>
-              <M>next step:</M> <C>contact</C>
+              <M>next step:</M> <C>resume</C> <M>or</M> <C>contact</C>
             </>,
           ]
         : [
@@ -243,12 +254,14 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
   return commands
 }
 
+const ALIASES = { cv: 'resume' }
+
 /** Runs one line of input against the command table. */
 export function runCommand(raw, commands) {
   const input = raw.trim()
   if (!input) return { clear: false, lines: [] }
   const [name, ...args] = input.split(/\s+/)
-  const key = name.toLowerCase()
+  const key = ALIASES[name.toLowerCase()] || name.toLowerCase()
   if (key === 'clear') return { clear: true, lines: [] }
   const command = Object.hasOwn(commands, key) ? commands[key] : null
   if (command) return { clear: false, lines: command(args) }

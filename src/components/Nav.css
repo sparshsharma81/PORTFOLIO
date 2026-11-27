@@ -62,6 +62,24 @@
   border-color: var(--line-2);
   color: var(--text);
 }
+.resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--amber-dim);
+  border-radius: 5px;
+  padding: 5px 11px;
+  font: 500 12.5px var(--mono);
+  color: var(--amber);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.resume-btn:hover {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+}
 .menu-btn {
   display: none;
   background: var(--panel);

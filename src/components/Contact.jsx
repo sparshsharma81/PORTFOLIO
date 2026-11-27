@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { profile } from '../data/profile.js'
 import { useLocalTime } from '../hooks/useLocalTime.js'
-import { copyText } from '../lib/browser.js'
+import { copyText, resumeUrl } from '../lib/browser.js'
+import ResumeLink from './ResumeLink.jsx'
 import './Contact.css'
 
 export default function Contact() {
@@ -30,6 +31,7 @@ export default function Contact() {
             <a className="btn primary" href={`mailto:${profile.email}`}>
               Email me
             </a>
+            <ResumeLink className="btn btn-icon" />
             <a className="btn" href={profile.linkedin.url}>
               Connect on LinkedIn
             </a>
@@ -43,6 +45,17 @@ export default function Contact() {
               <button className="copy" type="button" onClick={copyEmail}>
                 {copyLabel}
               </button>
+            </span>
+          </li>
+          <li>
+            <span className="k">resume</span>
+            <span>
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
+                view PDF
+              </a>
+              <ResumeLink className="copy" icon={false}>
+                download
+              </ResumeLink>
             </span>
           </li>
           <li>
