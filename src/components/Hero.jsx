@@ -30,6 +30,7 @@ export default function Hero() {
             <div className="socials">
               <a href={profile.github.url}>GitHub</a>
               <a href={profile.linkedin.url}>LinkedIn</a>
+              <a href={profile.leetcode.url}>LeetCode</a>
               <a href={`mailto:${profile.email}`}>Email</a>
               <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
                 View PDF

@@ -36,6 +36,7 @@ export function buildPaletteItems({ jumpTo, focusProject, setTheme }) {
 
     { group: 'Links', label: 'GitHub', hint: `github.com/${profile.github.handle}`, keywords: 'code repos', run: () => openExternal(profile.github.url) },
     { group: 'Links', label: 'LinkedIn', hint: profile.linkedin.handle, keywords: 'profile', run: () => openExternal(profile.linkedin.url) },
+    { group: 'Links', label: 'LeetCode', hint: `leetcode.com/u/${profile.leetcode.handle}`, keywords: 'dsa problems algorithms coding', run: () => openExternal(profile.leetcode.url) },
     { group: 'Links', label: 'Email Sparsh', hint: profile.email, keywords: 'mail contact', run: () => { window.location.href = `mailto:${profile.email}` } },
     { group: 'Links', label: 'Copy email address', hint: 'to clipboard', keywords: 'copy mail', run: () => copyText(profile.email) },
 

@@ -23,8 +23,14 @@ export default function About() {
             data-model diagrams, so anyone joining can follow how they work.
           </p>
           <p className="dsa">
-            <b>I love DSA.</b> I solve problems on LeetCode and HackerRank most days, and I keep an open Java guide on
-            GitHub for anyone preparing for interviews.
+            <b>I love DSA.</b> I&apos;ve solved {profile.leetcode.solved} problems across platforms, most days on{' '}
+            <a href={profile.leetcode.url} target="_blank" rel="noopener noreferrer">
+              LeetCode
+            </a>{' '}
+            and HackerRank, and I keep an open Java guide on GitHub for anyone preparing for interviews.
+            <a className="dsa-link" href={profile.leetcode.url} target="_blank" rel="noopener noreferrer">
+              leetcode.com/u/{profile.leetcode.handle} →
+            </a>
           </p>
           <p className="motto">{profile.motto}</p>
         </div>

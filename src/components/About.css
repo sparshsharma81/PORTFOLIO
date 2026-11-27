@@ -23,6 +23,23 @@
   color: var(--amber);
   font-weight: 600;
 }
+.dsa a {
+  color: var(--amber);
+  text-decoration: none;
+  border-bottom: 1px solid var(--amber-dim);
+}
+.dsa a:hover {
+  border-bottom-color: var(--amber);
+}
+.dsa .dsa-link {
+  display: table;
+  margin-top: 10px;
+  font: 400 13px var(--mono);
+  border-bottom: 0;
+}
+.dsa .dsa-link:hover {
+  text-decoration: underline;
+}
 .about-text .motto {
   font-family: var(--crt);
   font-size: 32px;

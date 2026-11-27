@@ -12,6 +12,7 @@ export const profile = {
   sub: 'Computer Science at Chitkara University, class of 2027.',
   email: 'sparshs1790@gmail.com',
   github: { handle: 'sparshsharma81', url: 'https://github.com/sparshsharma81' },
+  leetcode: { handle: 'spaarsh', url: 'https://leetcode.com/u/spaarsh/', solved: '800+' },
   linkedin: { handle: 'sparsh-sharma', url: 'https://www.linkedin.com/in/sparsh-sharma-7a4449296' },
   // The PDF lives in public/. To update it, replace that file and bump `updated`.
   resume: { file: 'Sparsh_Sharma_Resume.pdf', updated: 'Nov 2026', pages: 1 },

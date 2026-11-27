@@ -67,6 +67,10 @@ export default function Contact() {
             <a href={profile.github.url}>{profile.github.handle}</a>
           </li>
           <li>
+            <span className="k">leetcode</span>
+            <a href={profile.leetcode.url}>{profile.leetcode.handle}</a>
+          </li>
+          <li>
             <span className="k">location</span>
             <span>{profile.location}</span>
           </li>

@@ -82,4 +82,4 @@ The resume is linked from the nav bar, the hero, the contact section, the comman
 
 ## Contact
 
-Sparsh Sharma · [sparshs1790@gmail.com](mailto:sparshs1790@gmail.com) · [LinkedIn](https://www.linkedin.com/in/sparsh-sharma-7a4449296) · [GitHub](https://github.com/sparshsharma81)
+Sparsh Sharma · [sparshs1790@gmail.com](mailto:sparshs1790@gmail.com) · [LinkedIn](https://www.linkedin.com/in/sparsh-sharma-7a4449296) · [GitHub](https://github.com/sparshsharma81) · [LeetCode](https://leetcode.com/u/spaarsh/)

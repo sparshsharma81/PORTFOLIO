@@ -11,6 +11,7 @@ const HELP = [
   ['open', '<name>', 'jump to a project'],
   ['git log', '', 'how consistently I build'],
   ['skills', '', 'my stack'],
+  ['dsa', '', 'problem solving + LeetCode'],
   ['cloc', '', 'lines of code'],
   ['theme', '<name>', 'amber, green or paper'],
   ['resume', '', 'download my resume (PDF)'],
@@ -175,13 +176,25 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
           {profile.github.handle}
         </a>
       </>,
+      <>
+        leetcode{'  '}
+        <a className="a" href={profile.leetcode.url}>
+          {profile.leetcode.handle}
+        </a>
+      </>,
     ],
 
     motto: () => [<A>{profile.motto}</A>],
 
     dsa: () => [
       <>
-        <R>♥</R> DSA, most days on LeetCode and HackerRank
+        <R>♥</R> DSA: <A>{profile.leetcode.solved}</A> problems solved across platforms
+      </>,
+      <>
+        <M>most days on</M>{' '}
+        <a className="a" href={profile.leetcode.url} target="_blank" rel="noopener noreferrer">
+          leetcode.com/u/{profile.leetcode.handle}
+        </a>
       </>,
     ],
 
@@ -254,7 +267,7 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
   return commands
 }
 
-const ALIASES = { cv: 'resume' }
+const ALIASES = { cv: 'resume', leetcode: 'dsa', lc: 'dsa' }
 
 /** Runs one line of input against the command table. */
 export function runCommand(raw, commands) {
