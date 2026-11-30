@@ -306,6 +306,128 @@ kbd {
   color: var(--muted);
 }
 
+/* ---------- motion polish (classes added by src/lib/effects.js) ---------- */
+.sec-head h2.typing::after,
+.sec-head h2.typed::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 4px;
+  vertical-align: -0.12em;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--glow);
+}
+.sec-head h2.typed::after {
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+.win,
+.cap {
+  position: relative;
+}
+.win::after,
+.cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--amber) 9%, transparent), transparent 60%);
+}
+.win:hover::after,
+.cap:hover::after {
+  opacity: 1;
+}
+@media (hover: none) {
+  .win::after,
+  .cap::after {
+    display: none;
+  }
+}
+
+/* cursor ring */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 150;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid var(--amber);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 12px var(--glow), inset 0 0 8px var(--glow);
+  transition: opacity 0.25s, width 0.25s, height 0.25s, margin 0.25s, border-radius 0.25s, background 0.25s;
+}
+.cursor-ring.on {
+  opacity: 0.7;
+}
+.cursor-ring.hot {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  opacity: 0.9;
+}
+.cursor-ring.text {
+  width: 4px;
+  height: 26px;
+  margin: -13px 0 0 -2px;
+  border-radius: 2px;
+}
+.cursor-ring.press {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+}
+
+/* magnetic buttons and tilting screenshots */
+.btn,
+.resume-btn,
+.pal-btn {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.15s, color 0.15s, border-color 0.15s;
+}
+.shot {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s;
+}
+.shot.tilting {
+  transition: transform 0.12s linear, box-shadow 0.4s;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--amber-dim);
+}
+.shot::after {
+  /* glare that follows the tilt */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.18), transparent 55%);
+}
+.shot.tilting::after {
+  opacity: 1;
+}
+
 /* ---------- dialogs and footer ---------- */
 dialog {
   color: var(--text);

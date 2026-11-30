@@ -9,6 +9,9 @@ export default function Footer() {
         <span>
           Press <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd> to jump anywhere
         </span>
+        <span className="keys">
+          <kbd>g</kbd> <kbd>w</kbd> work · <kbd>g</kbd> <kbd>l</kbd> leetcode · <kbd>g</kbd> <kbd>c</kbd> contact · <kbd>t</kbd> theme
+        </span>
       </div>
     </footer>
   )

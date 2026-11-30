@@ -2,6 +2,7 @@ import { A, C, M, R, V } from './spans.jsx'
 import { profile } from '../../data/profile.js'
 import { asset, downloadFile } from '../../lib/browser.js'
 import { THEMES } from '../../hooks/useTheme.js'
+import lc from '../../data/leetcode-snapshot.json'
 
 const OPENABLE = ['aura', 'wow', 'educonnect', 'carecall', 'chat', 'job-portal']
 
@@ -195,6 +196,17 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
     dsa: () => [
       <>
         <R>♥</R> DSA: <A>{profile.leetcode.solved}</A> problems solved across platforms
+      </>,
+      <>
+        <M>leetcode:</M> <A>{lc.solved.all}</A> solved <M>·</M> <V>{lc.solved.easy}</V> easy <M>·</M>{' '}
+        <A>{lc.solved.medium}</A> medium <M>·</M> <R>{lc.solved.hard}</R> hard
+      </>,
+      <>
+        <M>longest streak</M> <A>{lc.streak.max} days</A> <M>· active</M> <A>{lc.activeDays}</A>{' '}
+        <M>days this year</M>
+      </>,
+      <>
+        <M>live stats:</M> <C>g l</C> <M>or scroll to the leetcode section</M>
       </>,
       <>
         <M>most days on</M>{' '}

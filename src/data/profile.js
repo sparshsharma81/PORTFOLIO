@@ -32,6 +32,7 @@ export const proof = [
 export const navLinks = [
   { id: 'work', label: 'work' },
   { id: 'about', label: 'about' },
+  { id: 'leetcode', label: 'leetcode' },
   { id: 'experience', label: 'experience' },
   { id: 'stack', label: 'stack' },
   { id: 'contact', label: 'contact' },

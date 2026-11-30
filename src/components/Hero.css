@@ -1,3 +1,26 @@
+.hero-stage {
+  position: relative;
+  isolation: isolate;
+}
+.hero-scene {
+  position: absolute;
+  inset: -64px 0 -120px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  /* Melt into the page: fade the sky at the top and the ground at the bottom. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 78%, transparent 100%);
+}
+.hero-scene.ready {
+  opacity: 1;
+}
+.hero-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
@@ -75,6 +98,9 @@
   border-bottom-color: var(--amber-dim);
 }
 .proof {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin-top: 40px;
@@ -110,6 +136,9 @@
 }
 
 @media (max-width: 980px) {
+  .hero-scene.ready {
+    opacity: 0.75;
+  }
   .hero {
     grid-template-columns: 1fr;
     gap: 44px;

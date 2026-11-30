@@ -11,6 +11,7 @@ export function buildPaletteItems({ jumpTo, focusProject, setTheme }) {
     { group: 'Go to', label: 'Projects', hint: 'section', keywords: 'work', run: () => jumpTo('work') },
     { group: 'Go to', label: 'All projects table', hint: 'archive', keywords: 'archive list year', run: () => jumpTo('archive') },
     { group: 'Go to', label: 'About', hint: 'section', keywords: 'whoami bio', run: () => jumpTo('about') },
+    { group: 'Go to', label: 'LeetCode stats', hint: 'live', keywords: 'dsa leetcode problems streak heatmap', run: () => jumpTo('leetcode') },
     { group: 'Go to', label: 'Experience', hint: 'internship, education', keywords: 'job bajaj chitkara', run: () => jumpTo('experience') },
     { group: 'Go to', label: 'Commit activity', hint: 'heatmap', keywords: 'git log github', run: () => jumpTo('activity') },
     { group: 'Go to', label: 'Stack', hint: 'skills, lines of code', keywords: 'skills tech cloc', run: () => jumpTo('stack') },
