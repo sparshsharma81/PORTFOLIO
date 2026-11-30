@@ -45,11 +45,77 @@
   font-size: 15.5px;
   max-width: 40em;
 }
+.tl .period {
+  font: 400 12.5px var(--mono);
+  color: var(--muted);
+  margin: -4px 0 10px;
+}
+.tl .summary {
+  margin-bottom: 14px;
+}
+.highlights {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  max-width: 44em;
+}
+.highlights li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.highlights .area {
+  font: 500 11.5px/1.9 var(--mono);
+  color: var(--amber);
+  text-transform: lowercase;
+}
+.highlights .area::before {
+  content: '> ';
+  color: var(--muted);
+}
+.talks {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  max-width: 44em;
+}
+.talk {
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--violet);
+  background: var(--panel);
+  padding: 12px 14px;
+  border-radius: 3px;
+}
+.talk-label {
+  font: 500 11px var(--mono);
+  color: var(--violet);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.talk h4 {
+  font: 600 15.5px/1.4 var(--sans);
+  margin-bottom: 4px;
+}
+.talk p {
+  font-size: 14.5px;
+}
+.tl .tags {
+  margin-bottom: 0;
+}
 
 @media (max-width: 760px) {
   .tl {
     grid-template-columns: 1fr;
     gap: 4px;
     padding-left: 24px;
+  }
+  .highlights li {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }

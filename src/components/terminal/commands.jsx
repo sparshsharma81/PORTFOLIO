@@ -109,8 +109,13 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       <>
         <A>now </A>  SDE Intern, Bajaj Finserv Health
       </>,
+      <M>      React + TypeScript portal features, prod triage via HyperDX</M>,
       <>
-        <A>2027</A>  B.E. CSE, Chitkara University
+        <A>2024</A>  Dev Team, Apple Student Community
+      </>,
+      <M>      5+ projects, 500+ users, 10-member team</M>,
+      <>
+        <A>2027</A>  B.E. CSE, Chitkara University (CGPA 9.0)
       </>,
     ],
 
