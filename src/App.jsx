@@ -18,6 +18,7 @@ import Footer from './components/Footer.jsx'
 import CommandPalette from './components/CommandPalette.jsx'
 import Lightbox from './components/Lightbox.jsx'
 import Boot from './components/Boot.jsx'
+import ScrollScene from './components/ScrollScene.jsx'
 
 export default function App() {
   const [theme, setTheme] = useTheme()
@@ -90,6 +91,7 @@ export default function App() {
       <a className="skip" href="#work">
         Skip to projects
       </a>
+      <ScrollScene />
       <ScrollProgress />
       <Nav />
       <main id="top">

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePortfolio } from '../context/portfolio.js'
-import { createCommands, runCommand } from './terminal/commands.jsx'
+import { createCommands } from './terminal/commands.jsx'
+import { complete, createShell, runLine } from './terminal/shell.jsx'
+import { displayPath } from './terminal/fs.js'
 import { M, Prompt } from './terminal/spans.jsx'
 import TitleBar from './TitleBar.jsx'
 import './Terminal.css'
 
-const CHIPS = ['help', 'resume', 'git log', 'theme green', 'sudo hire sparsh']
+const CHIPS = ['help', 'ls -la', 'activity', 'neofetch', 'resume', 'sudo hire sparsh']
 
 export default function Terminal() {
   const actions = usePortfolio()
@@ -17,6 +19,9 @@ export default function Terminal() {
     commandsRef.current = commands
   }, [commands])
 
+  // Working directory, files, history and variables: kept for the whole visit.
+  const [sh] = useState(createShell)
+  const [cwd, setCwd] = useState(() => displayPath(sh.cwd))
   const [lines, setLines] = useState([])
   const [typing, setTyping] = useState(null)
   const [ready, setReady] = useState(false)
@@ -27,19 +32,24 @@ export default function Terminal() {
   const nextId = useRef(0)
   const queue = useRef(Promise.resolve())
   const mounted = useRef(false)
-  const history = useRef({ items: [], index: 0 })
+  const historyIndex = useRef(0)
 
   const append = useCallback((items) => {
     setLines((prev) => [...prev, ...items.map((item) => ({ ...item, id: nextId.current++ }))])
   }, [])
 
+  // Echoes the prompt line, runs the input and prints the result.
   const execute = useCallback(
     (raw) => {
-      const result = runCommand(raw, commandsRef.current)
-      if (result.clear) setLines([])
-      else if (result.lines.length) append(result.lines.map((content) => ({ content })))
+      const promptLine = { prompt: true, text: raw, path: displayPath(sh.cwd) }
+      const result = runLine(raw, sh, commandsRef.current)
+      setCwd(displayPath(sh.cwd))
+      historyIndex.current = sh.history.length
+      if (result.clear) {
+        setLines(result.lines.map((content) => ({ content, id: nextId.current++ })))
+      } else append([promptLine, ...result.lines.map((content) => ({ content }))])
     },
-    [append],
+    [append, sh],
   )
 
   const sleep = useCallback(
@@ -58,10 +68,9 @@ export default function Terminal() {
       await sleep(160)
       if (!isAlive()) return
       setTyping(null)
-      append([{ prompt: true, text }])
       execute(text)
     },
-    [append, execute, sleep],
+    [execute, sleep],
   )
 
   // Intro: types `whoami` and `projects`, then hands over to the visitor.
@@ -111,23 +120,44 @@ export default function Terminal() {
   )
 
   const onKeyDown = (e) => {
-    const h = history.current
+    const history = sh.history
     if (e.key === 'Enter') {
       const input = value
       setValue('')
-      if (input.trim()) {
-        h.items.push(input)
-        h.index = h.items.length
-      }
-      append([{ prompt: true, text: input }])
       execute(input)
-    } else if (e.key === 'ArrowUp' && h.index > 0) {
+    } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      h.index -= 1
-      setValue(h.items[h.index])
+      if (historyIndex.current > 0) {
+        historyIndex.current -= 1
+        setValue(history[historyIndex.current])
+      }
     } else if (e.key === 'ArrowDown') {
-      h.index = Math.min(h.items.length, h.index + 1)
-      setValue(h.items[h.index] ?? '')
+      e.preventDefault()
+      historyIndex.current = Math.min(history.length, historyIndex.current + 1)
+      setValue(history[historyIndex.current] ?? '')
+    } else if (e.key === 'Tab') {
+      e.preventDefault()
+      const result = complete(value, sh, commandsRef.current)
+      if (result.options) {
+        append([
+          { prompt: true, text: value, path: cwd },
+          { content: result.options.join('  ') },
+        ])
+      }
+      setValue(result.value)
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+      // Copying selected text still works; with nothing selected, cancel the line.
+      if (window.getSelection()?.toString()) return
+      e.preventDefault()
+      append([{ prompt: true, text: `${value}^C`, path: cwd }])
+      setValue('')
+      historyIndex.current = history.length
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault()
+      setLines([])
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'u') {
+      e.preventDefault()
+      setValue('')
     }
   }
 
@@ -138,14 +168,14 @@ export default function Terminal() {
   return (
     <div>
       <div className="term" role="region" aria-label="Interactive terminal">
-        <TitleBar title="sparsh@portfolio: ~" colored />
+        <TitleBar title={`sparsh@portfolio: ${cwd}`} colored />
         <div className="term-body" ref={bodyRef} onClick={focusInput}>
           <div aria-live="polite">
             {lines.map((line) => (
               <div className="ln" key={line.id}>
                 {line.prompt ? (
                   <>
-                    <Prompt /> <span className="o">{line.text}</span>
+                    <Prompt path={line.path} /> <span className="o">{line.text}</span>
                   </>
                 ) : (
                   line.content
@@ -155,13 +185,13 @@ export default function Terminal() {
           </div>
           {typing !== null && (
             <div className="ln">
-              <Prompt /> <span className="o">{typing}</span>
+              <Prompt path={cwd} /> <span className="o">{typing}</span>
               <span className="cursor" />
             </div>
           )}
           {ready && (
             <div className="input-row">
-              <Prompt />
+              <Prompt path={cwd} />
               <input
                 ref={inputRef}
                 value={value}

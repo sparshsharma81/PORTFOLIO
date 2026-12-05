@@ -107,3 +107,7 @@
     display: none;
   }
 }
+.today {
+  background: var(--amber);
+  color: var(--panel);
+}

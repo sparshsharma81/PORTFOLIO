@@ -20,10 +20,10 @@ export function V({ children }) {
   return <span className="v">{children}</span>
 }
 
-export function Prompt() {
+export function Prompt({ path = '~' }) {
   return (
     <span className="p">
-      <b>sparsh</b>@portfolio:~$
+      <b>sparsh</b>@portfolio:{path}$
     </span>
   )
 }
