@@ -13,6 +13,7 @@ import {
 import { SANDBOX_PASSWORD, accounts, bootProblem, getNode, readText } from './fs.js'
 import { stopAll } from './machine.js'
 import { checkPassword } from './system.jsx'
+import { quipFor } from './quips.js'
 import { C, M, R } from './spans.jsx'
 
 const MAX_LINES = 1500
@@ -75,6 +76,21 @@ export function createController(sh, ui) {
   }
   c.refreshPrompt = () => ui.setInfo(promptInfo(sh))
 
+  // ---------- running commentary ----------
+  c.misses = 0
+  c.laterQuip = null
+  c.lastLine = ''
+  c.snapshot = () => ({ user: sh.user, broken: !!bootProblem(sh.vm), corrupt: sh.vm.corrupt })
+  /** Prints a comment like a code comment, with `backticks` as highlighted commands. */
+  c.quip = (text) => {
+    const parts = text.split('`').map((part, k) => (k % 2 ? <C key={k}>{part}</C> : part))
+    c.print([<span className="quip">// {parts}</span>])
+  }
+  c.sayLater = () => {
+    if (c.laterQuip) c.quip(c.laterQuip)
+    c.laterQuip = null
+  }
+
   // ---------- keyboard reads (sudo's password, cat, read…) ----------
   c.read = (label, { mask = false } = {}) =>
     new Promise((resolve) => {
@@ -117,6 +133,8 @@ export function createController(sh, ui) {
     c.setMode('busy')
     const job = { kind: 'fg', aborted: false }
     c.job = job
+    const before = c.snapshot()
+    sh.vm.events = []
     let res = {}
     try {
       res = await runLine(full, sh, c.commands, job)
@@ -132,6 +150,14 @@ export function createController(sh, ui) {
     if (notes.length) c.print(notes)
     c.historyIndex = sh.history.length
     const effect = res.effect ?? c.takePending()
+    const events = sh.vm.events
+    c.misses = events.some((e) => e.startsWith('not-found:')) ? c.misses + 1 : 0
+    if (!res.incomplete) c.lastLine = full
+    const quip = res.incomplete ? null : quipFor({ line: full, code: sh.lastCode, effect, events, before, after: c.snapshot(), misses: c.misses })
+    if (quip && c.misses >= 3) c.misses = 0
+    // Crashes and reboots get their comment once the machine is back.
+    if (effect) c.laterQuip = quip
+    else if (quip) c.quip(quip)
     // Once per VM: say how to get out of a machine the visitor just wrecked.
     if (!effect && !sh.vm.brokenNoticed && bootProblem(sh.vm)) {
       sh.vm.brokenNoticed = true
@@ -157,6 +183,9 @@ export function createController(sh, ui) {
     const epoch = c.epoch
     c.busy = true
     c.setMode('busy')
+    // Raised by a background job (a fork bomb, say): blame the last command.
+    const now = c.snapshot()
+    c.laterQuip = quipFor({ line: c.lastLine, code: 0, effect, events: [], before: now, after: now, misses: 0 })
     await c.effect(effect)
     if (epoch !== c.epoch) return
     c.busy = false
@@ -437,6 +466,7 @@ export function createController(sh, ui) {
     c.cont = null
     ui.setCont(false)
     c.historyIndex = sh.history.length
+    c.sayLater()
     c.busy = false
     c.refreshPrompt()
     c.setMode('prompt')
@@ -469,6 +499,7 @@ export function createController(sh, ui) {
       ...readText(getNode(sh.fs, ['etc', 'motd']), sh).replace(/\n$/, '').split('\n'),
       '',
     ])
+    c.sayLater()
     c.historyIndex = sh.history.length
     c.busy = false
     c.refreshPrompt()

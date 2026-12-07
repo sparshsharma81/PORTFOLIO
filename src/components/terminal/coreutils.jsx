@@ -27,6 +27,10 @@ import { deviceLines, junk } from './shell.jsx'
 import { breToJs, ereToJs, safeRegExp, MATCH_LIMIT } from './regex.js'
 import { formatPrintf, unescape } from './builtins.jsx'
 import { awk, awkReadsInput } from './awk.js'
+import { note } from './machine.js'
+
+// My own files in ~. Deleting them earns a comment.
+const PORTFOLIO_FILES = ['README.md', 'about.txt', 'contact.txt', 'skills.txt', 'experience.txt', 'projects', 'Sparsh_Sharma_Resume.pdf']
 
 /** Splits flags from arguments. Options in `withValue` take the next word, e.g. `-n 5`. */
 export function parseOpts(args, withValue = []) {
@@ -1186,6 +1190,8 @@ export const coreutils = {
     const err = []
     const out = []
     let removed = 0
+    const mine = getNode(sh.fs, ['home', 'sparsh'])
+    const portfolio = mine?.type === 'dir' ? PORTFOLIO_FILES.filter((f) => Object.hasOwn(mine.children, f)) : []
     const remove = async (parent, name, shown) => {
       const n = parent.children[name]
       if (++removed % 64 === 0) await ctx.check()
@@ -1223,7 +1229,7 @@ export const coreutils = {
       const r = lookup(sh, p, { follow: false })
       if (r.segs.length === 0) {
         if (!recursive) err.push(`rm: cannot remove '${p}': Is a directory`)
-        else if (preserveRoot) err.push(`rm: it is dangerous to operate recursively on '${p}'`, 'rm: use --no-preserve-root to override this failsafe')
+        else if (preserveRoot) note(sh.vm, 'rm-root-refused'), err.push(`rm: it is dangerous to operate recursively on '${p}'`, 'rm: use --no-preserve-root to override this failsafe')
         else {
           for (const name of Object.keys(sh.fs.children)) await remove(sh.fs, name, `/${name}`)
         }
@@ -1241,6 +1247,8 @@ export const coreutils = {
       await remove(r.parent, r.name, p)
       for (const staged of [...sh.git.staged]) if (!getNode(sh.fs, resolvePath([], staged))) sh.git.staged.delete(staged)
     }
+    const home = getNode(sh.fs, ['home', 'sparsh'])
+    if (portfolio.some((f) => home?.type !== 'dir' || !Object.hasOwn(home.children, f))) note(sh.vm, 'rm-portfolio')
     return { out, err }
   },
 

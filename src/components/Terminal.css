@@ -188,3 +188,12 @@
     display: none;
   }
 }
+
+/* The running commentary: printed like a code comment. */
+.quip {
+  color: var(--muted);
+  font-style: italic;
+}
+.quip .c {
+  font-style: normal;
+}

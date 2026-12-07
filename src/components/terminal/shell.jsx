@@ -26,7 +26,7 @@ import {
   textLines,
   writeContent,
 } from './fs.js'
-import { createVm, raise, stopAll } from './machine.js'
+import { createVm, note, raise, stopAll } from './machine.js'
 import { arithEval } from './arith.js'
 import { createBuiltins, KEYWORDS } from './builtins.jsx'
 
@@ -1539,6 +1539,7 @@ const packageOf = (name) =>
   'coreutils'
 
 function notFound(name, ctx) {
+  note(ctx.sh.vm, `not-found:${name}`)
   const known = Object.keys(ctx.commands)
   if (known.includes(name) && !ctx.sh.vm.corrupt)
     return [`Command '${name}' not found, but can be installed with:`, `sudo apt install ${packageOf(name)}`]

@@ -327,7 +327,7 @@ export function fakeHash(password) {
   return `$6$sandbox$${h.toString(36)}${h2.toString(36)}`
 }
 
-export const SANDBOX_PASSWORD = 'hireme'
+export const SANDBOX_PASSWORD = 'sparsh'
 
 // ---------- the portfolio's files ----------
 

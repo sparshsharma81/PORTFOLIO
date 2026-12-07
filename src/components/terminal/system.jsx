@@ -25,7 +25,7 @@ import {
   cannotModify,
   dict,
 } from './fs.js'
-import { DISK_SIZE, raise, serviceUp } from './machine.js'
+import { DISK_SIZE, note, raise, serviceUp } from './machine.js'
 import { Interrupt } from './signals.js'
 import { humanSize, parseOpts } from './coreutils.jsx'
 import { defaultEnv, junk } from './shell.jsx'
@@ -292,15 +292,16 @@ export function createSystem() {
 
     // sudo checks its own binary and its policy before anything else.
     const self = getNode(sh.fs, ['usr', 'bin', 'sudo'])
-    if (!self || self.owner !== 'root' || !(self.mode & 0o4000)) return usage(['sudo: /usr/bin/sudo must be owned by uid 0 and have the setuid bit set'])
+    if (!self || self.owner !== 'root' || !(self.mode & 0o4000)) return note(sh.vm, 'sudo-broken'), usage(['sudo: /usr/bin/sudo must be owned by uid 0 and have the setuid bit set'])
     if (!accounts(sh).users[sh.user]) return usage([`sudo: you do not exist in the passwd database`])
     const policy = sudoers(sh, sh.user)
-    if (policy.error) return usage(policy.error)
+    if (policy.error) return note(sh.vm, 'sudo-broken'), usage(policy.error)
     if (!accounts(sh).users[user]) return usage([`sudo: unknown user ${user}`, 'sudo: error initializing audit plugin sudoers_audit'])
 
     if (!isRoot(sh) && !(policy.nopasswd || Date.now() < sh.vm.sudoUntil)) {
       const ok = await authenticate(api, sh.user, `[sudo] password for ${sh.user}: `, 3, stdinPw)
       if (!ok) {
+        note(sh.vm, 'sudo-fail')
         appendLog(sh, 'auth.log', `sudo: ${sh.user} : 3 incorrect password attempts ; TTY=pts/0 ; PWD=${absPath(sh.cwd)} ; USER=${user} ; COMMAND=${cmd.join(' ')}`)
         return { code: 1 }
       }
@@ -308,6 +309,7 @@ export function createSystem() {
     }
     if (!isRoot(sh) && !policy.allowed) {
       appendLog(sh, 'auth.log', `sudo: ${sh.user} : user NOT in sudoers ; TTY=pts/0 ; PWD=${absPath(sh.cwd)} ; USER=${user} ; COMMAND=${cmd.join(' ')}`)
+      note(sh.vm, 'sudo-denied')
       return usage([`${sh.user} is not in the sudoers file.`, <M>(this incident has been logged to /var/log/auth.log)</M>])
     }
     if (validate) return []
@@ -324,6 +326,7 @@ export function createSystem() {
     if (shell && !cmd.length) {
       if (api.rt.atPrompt(api.ctx)) {
         await api.rt.pushSession(api.ctx, user, { login: shell === 'login' })
+        if (user === 'root') note(sh.vm, 'root-shell')
         return []
       }
       if (api.stdin) return { code: await api.rt.runScript(api.stdin.join('\n'), ['bash'], { ...api.ctx, sh: runAs(sh, user) }) }
@@ -356,6 +359,7 @@ export function createSystem() {
         await api.sleep(1500)
         appendLog(sh, 'auth.log', `su: FAILED SU (to ${user}) ${sh.user} on pts/0`)
         const locked = (shadowHash(sh, user) ?? '').startsWith('!')
+        note(sh.vm, 'su-fail')
         return usage(['su: Authentication failure', ...(locked && user === 'root' ? [<M>(root has no password on this box yet. set one with: sudo passwd root)</M>] : [])])
       }
     }
@@ -363,6 +367,7 @@ export function createSystem() {
     if (command !== null) return { code: await api.rt.runScript(command, ['bash'], { ...api.ctx, sh: runAs(sh, user, { login }) }) }
     if (api.rt.atPrompt(api.ctx)) {
       await api.rt.pushSession(api.ctx, user, { login })
+      if (user === 'root') note(sh.vm, 'root-shell')
       return []
     }
     if (api.stdin) return { code: await api.rt.runScript(api.stdin.join('\n'), ['bash'], { ...api.ctx, sh: runAs(sh, user, { login }) }) }
@@ -399,6 +404,7 @@ export function createSystem() {
     const b = await api.readLine('Retype new password: ', { mask: true, tty: true })
     if (a !== b) return usage(['Sorry, passwords do not match.', 'passwd: Authentication token manipulation error', 'passwd: password unchanged'])
     if (!setShadowHash(sh, target, fakeHash(a))) return usage(['passwd: Authentication token manipulation error', 'passwd: password unchanged'])
+    note(sh.vm, target === 'root' ? 'root-password' : 'password-changed')
     return ['passwd: password updated successfully']
   }
 
@@ -488,6 +494,7 @@ export function createSystem() {
     const { sh, name, args } = api
     if (!isRoot(sh)) {
       const verb = { reboot: 'Reboot', halt: 'Halt', poweroff: 'PowerOff' }[kind]
+      note(sh.vm, 'power-denied')
       return usage([`Call to ${verb} failed: Interactive authentication required.`])
     }
     if (args.includes('--help')) return [`${name} [OPTIONS...]`]
@@ -498,6 +505,7 @@ export function createSystem() {
   const shutdown = async (api) => {
     const { sh, args } = api
     const { flags, rest } = parseOpts(args)
+    if (!isRoot(sh)) note(sh.vm, 'power-denied')
     if (!isRoot(sh))
       return usage(['Failed to set wall message, ignoring: Interactive authentication required.', `Call to ${flags.has('r') ? 'Reboot' : 'PowerOff'} failed: Interactive authentication required.`])
     const vm = sh.vm
@@ -659,6 +667,7 @@ export function createSystem() {
         err.push(`bash: kill: (${pid}) - Operation not permitted`)
         continue
       }
+      if (pid === 1 && fatal) note(vm, 'kill-init')
       if (sig === '0' || !fatal || pid === 1 || proc.transient) continue
       if (proc.name === 'curiosity') {
         api.write([<M>curiosity respawned (pid 2024). it always does.</M>])
@@ -868,6 +877,7 @@ export function createSystem() {
     const target = parseOpts(args, ['p']).rest[0]
     const head = [`Starting Nmap 7.94SVN ( https://nmap.org ) at ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`]
     if (!target) return usage(['Nmap 7.94SVN ( https://nmap.org )', 'Usage: nmap [Scan Type(s)] [Options] {target specification}'])
+    note(sh.vm, isLocal(sh, target.replace(/\/\d+$/, '')) ? 'nmap-local' : 'nmap-remote')
     if (!isLocal(sh, target.replace(/\/\d+$/, ''))) {
       if (isIp(target.replace(/\/\d+$/, ''))) return [...head, 'Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn', 'Nmap done: 1 IP address (0 hosts up) scanned in 3.04 seconds', OFFLINE]
       return [...head, `Failed to resolve "${target}".`, 'WARNING: No targets were specified, so 0 hosts scanned.', 'Nmap done: 0 IP addresses (0 hosts up) scanned in 0.04 seconds', OFFLINE]
@@ -1000,6 +1010,7 @@ export function createSystem() {
     if (r.err) return usage([`mke2fs 1.47.0 (5-Feb-2023)`, `The file ${dev} does not exist and no size was specified.`])
     if (r.node.type === 'dev' && r.node.block) {
       if (!can(sh, r.node, 'w')) return usage(['mke2fs 1.47.0 (5-Feb-2023)', `${api.name}: Permission denied while trying to determine filesystem size`])
+      if (!sh.vm.corrupt && force < 2) note(sh.vm, 'mkfs-refused')
       if (!sh.vm.corrupt && force < 2)
         return usage(
           r.node.dev === 'sda'
@@ -1233,6 +1244,7 @@ export function createSystem() {
         if (answer == null || /^n/i.test(answer)) return usage(['Abort.'])
       }
       for (const [n, p] of list) {
+        note(sh.vm, `apt-removed:${n}`)
         api.write([`Removing ${n} (${p.version}) ...`])
         await api.sleep(250)
         for (const segs of pkgFiles(p)) {

@@ -38,6 +38,7 @@ export function createVm() {
     nodes: 0,
     disk: 6.6 * 1024 ** 3,
     lastYield: 0,
+    events: [],
     tty: null,
     // Magic SysRq: echo c > /proc/sysrq-trigger crashes the kernel, b reboots, o powers off.
     sysrq(key) {
@@ -47,6 +48,11 @@ export function createVm() {
     },
   }
   return vm
+}
+
+/** Records something a command did, for the terminal's running commentary. */
+export function note(vm, tag) {
+  if (vm.events.length < 50) vm.events.push(tag)
 }
 
 /** Is a service running? Its processes are in the table. */

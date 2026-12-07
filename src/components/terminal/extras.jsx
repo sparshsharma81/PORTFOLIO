@@ -412,8 +412,9 @@ export function createExtras({ theme }) {
       </>,
     ],
 
-    make: ({ args }) => {
-      if (args.join(' ') === 'me a sandwich') return ['What? Make it yourself.']
+    make: ({ args, sh }) => {
+      // xkcd 149.
+      if (args.join(' ') === 'me a sandwich') return [sh.user === 'root' ? 'Okay.' : 'What? Make it yourself.']
       if (!args.length) return { err: ['make: *** No targets specified and no makefile found.  Stop.'], code: 2 }
       return { err: [`make: *** No rule to make target '${args[0]}'.  Stop.`], code: 2 }
     },
