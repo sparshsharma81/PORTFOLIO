@@ -2,7 +2,7 @@
 // anything a visitor adds or commits lives only in this session.
 
 import { A, C, M, R, V } from './spans.jsx'
-import { absPath, getNode, repoAt, repoName, resolvePath, walk } from './fs.js'
+import { absPath, can, getNode, repoAt, repoName, resolvePath, walk } from './fs.js'
 import { activityMonths, activityRows } from '../../data/activity.js'
 import { archive } from '../../data/projects.js'
 import { profile } from '../../data/profile.js'
@@ -154,7 +154,7 @@ export function createGit() {
       const root = repoAt(sh.fs, sh.cwd)
       if (root) return [`Reinitialized existing Git repository in ${absPath(root.segs)}/.git/`]
       const node = getNode(sh.fs, sh.cwd)
-      if (node.readonly) return { err: [`fatal: cannot mkdir .git: Read-only file system`] }
+      if (!node || !can(sh, node, 'w')) return { err: [`${absPath(sh.cwd)}/.git: Permission denied`], code: 1 }
       node.repo = { name: sh.cwd[sh.cwd.length - 1], code: null }
       return [`Initialized empty Git repository in ${absPath(sh.cwd)}/.git/`]
     }

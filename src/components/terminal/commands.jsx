@@ -7,7 +7,8 @@ import lc from '../../data/leetcode-snapshot.json'
 import { coreutils } from './coreutils.jsx'
 import { activity, createGit } from './git.jsx'
 import { createExtras } from './extras.jsx'
-import { getNode, resolvePath, repoName } from './fs.js'
+import { createSystem } from './system.jsx'
+import { SANDBOX_PASSWORD, accounts, bootProblem, lookup, repoName } from './fs.js'
 
 const OPENABLE = ['aura', 'wow', 'educonnect', 'carecall', 'chat', 'job-portal']
 
@@ -26,12 +27,15 @@ const PORTFOLIO_HELP = [
 ]
 
 const SHELL_HELP = [
-  ['files', 'ls cd pwd tree cat find file stat du touch mkdir rm rmdir cp mv'],
-  ['text', 'echo grep head tail wc sort uniq rev base64'],
-  ['git', 'git status · log · branch · add · commit · push (in ~/projects/*) · gh repo list'],
-  ['system', 'date cal uptime uname history alias env export which type man neofetch ps top df'],
-  ['dev', 'npm run dev · npm start · mvn · node python java docker vim'],
-  ['fun', 'cowsay fortune sl yes make sudo'],
+  ['files', 'ls cd pwd tree cat less find file stat du touch mkdir rm cp mv ln chmod chown'],
+  ['text', 'echo printf grep sed awk cut tr sort uniq wc head tail tee xargs diff base64'],
+  ['shell', 'pipes | && || ; & > >> 2>&1 < $(...) $((...)) for while if case functions'],
+  ['users', 'sudo su passwd id whoami adduser usermod userdel groups who'],
+  ['system', 'ps top kill jobs systemctl df free lsblk mount uname uptime reboot shutdown'],
+  ['network', 'ping curl wget ssh nc nmap ip ifconfig netstat (offline: localhost only)'],
+  ['git/dev', 'git gh npm node python java mvn docker vim'],
+  ['danger', 'dd mkfs shred apt remove  ·  restore rolls the VM back'],
+  ['fun', 'cowsay fortune sl yes neofetch cal'],
 ]
 
 // Manual pages: [synopsis, description]. Also drives `which` and `type`.
@@ -67,7 +71,6 @@ const MAN = {
   cal: ['cal', 'Show this month with today highlighted.'],
   uptime: ['uptime', 'How long this terminal has been open.'],
   uname: ['uname [-a]', 'Print system information.'],
-  history: ['history [-c] [N]', 'List previous commands. Re-run with !! or !N.'],
   alias: ['alias [name=value]', 'List or define aliases.'],
   env: ['env', 'Print environment variables.'],
   export: ['export NAME=value', 'Set an environment variable.'],
@@ -75,7 +78,6 @@ const MAN = {
   type: ['type command...', 'Describe how a name would be interpreted.'],
   man: ['man command', 'Show the manual page for a command.'],
   neofetch: ['neofetch', 'System information, with a logo.'],
-  ps: ['ps [aux]', 'List running processes.'],
   top: ['top', 'Show what is using the CPU right now.'],
   clear: ['clear', 'Clear the screen (also Ctrl+L).'],
   open: ['open <project | file | url>', 'Jump to a project on the page, open the resume or a link.'],
@@ -83,10 +85,39 @@ const MAN = {
   resume: ['resume', 'Download my resume as a PDF.'],
   whoami: ['whoami', 'Who I am.'],
   projects: ['projects', 'What I have built.'],
-  sudo: ['sudo command', 'Run a command as root. Try sudo hire sparsh.'],
   cowsay: ['cowsay [text]', 'A talking cow.'],
   fortune: ['fortune', 'A random programming quote.'],
   help: ['help', 'List the commands.'],
+  chmod: ['chmod [-R] mode file...', 'Change file mode bits: octal (755) or symbolic (u+x, go-w, a=r). Only the owner or root may.'],
+  chown: ['chown [-R] user[:group] file...', 'Change file owner and group. Only root may give files away.'],
+  ln: ['ln [-sf] target [link]', 'Make links between files. -s makes a symbolic link.'],
+  sed: ['sed [-nEi] [-e script] [file...]', 'Stream editor: s/re/repl/g, d, p, q, line and /regex/ addresses. -i edits in place.'],
+  awk: ['awk [-F fs] [-v var=val] program [file...]', "Pattern scanning and processing: awk -F: '{print $1}' /etc/passwd"],
+  cut: ['cut -d delim -f list [file...]', 'Print selected fields or characters of each line.'],
+  tr: ['tr [-ds] set1 [set2]', 'Translate or delete characters: echo hi | tr a-z A-Z'],
+  tee: ['tee [-a] file...', 'Copy standard input to files and to standard output. sudo tee writes where > cannot.'],
+  xargs: ['xargs [-n N] [-I {}] [command]', 'Build command lines from standard input.'],
+  diff: ['diff [-u] file1 file2', 'Compare files line by line.'],
+  sudo: ['sudo [-i | -s | -u user] [command]', `Run a command as root. Your password is ${SANDBOX_PASSWORD}. Also try: sudo -l, sudo -k, and sudo hire sparsh.`],
+  su: ['su [-] [user]', 'Switch user. root has no password until you set one (sudo passwd root).'],
+  passwd: ['passwd [user]', 'Change a password (stored, hashed, in /etc/shadow).'],
+  kill: ['kill [-SIGNAL] pid | %job', 'Send a signal. kill -9 $$ ends your shell; as root, kill -9 -1 ends everything.'],
+  ps: ['ps [aux]', 'Report a snapshot of the current processes.'],
+  jobs: ['jobs [-l]', 'List background jobs started with &.'],
+  systemctl: ['systemctl [status | start | stop | restart] unit', 'Control services: ssh, nginx, cron.'],
+  reboot: ['reboot', 'Reboot the VM (as root). Your changes to the disk survive a reboot; a broken disk does not boot.'],
+  shutdown: ['shutdown [-r | -h] [now | +MIN] | -c', 'Power off or reboot, now or later.'],
+  dd: ['dd if=src of=dst [bs=N] [count=N] [status=progress]', 'Copy and convert raw data. dd of=/dev/sda as root wipes the disk.'],
+  mkfs: ['mkfs.ext4 [-F] device', 'Make a filesystem. Refuses a mounted disk unless forced twice.'],
+  apt: ['apt [install | remove | purge | list | update] pkg', 'Package manager. Offline: it can only reinstall what is cached.'],
+  ping: ['ping [-c N] host', 'Send ICMP echo requests. This VM has no network: only localhost answers.'],
+  curl: ['curl [-o file] [-I] url', 'Transfer a URL. Only http://localhost (nginx) answers inside the sandbox.'],
+  ssh: ['ssh [user@]host', 'OpenSSH client. ssh localhost works while sshd runs.'],
+  nc: ['nc [-l] [-p port] [host port]', 'Netcat (OpenBSD flavour: no -e).'],
+  nmap: ['nmap host', 'Port scanner. Try nmap localhost.'],
+  history: ['history [-c] [N]', 'List previous commands. Re-run with !!, !N or !prefix; !$ is the last argument.'],
+  restore: ['restore', 'Sandbox builtin: throw this VM away and boot a fresh copy. Always works.'],
+  bash: ['bash [-c cmd | script]', 'Run a script or a command, or start a nested shell (exit to leave).'],
 }
 
 const BUILTINS = ['cd', 'pwd', 'echo', 'history', 'alias', 'unalias', 'export', 'unset', 'type', 'help', 'exit', 'true', 'false']
@@ -123,7 +154,16 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
   )
 
   const commands = {
-    help: () => [
+    help: ({ sh }) => [
+      ...(sh.vm.corrupt || bootProblem(sh.vm)
+        ? [
+            <span className="r">this VM is broken (you broke it). builtins like cd, echo and pwd still work.</span>,
+            <>
+              <M>run</M> <C>restore</C> <M>to roll everything back.</M>
+            </>,
+            '',
+          ]
+        : []),
       <A>portfolio</A>,
       ...PORTFOLIO_HELP.map(([name, arg, desc]) => (
         <>
@@ -146,18 +186,30 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
         </>
       )),
       '',
-      <M>Tab completes · ↑/↓ history · Ctrl+L clears · Ctrl+C cancels</M>,
-      <M>pipes (|), &amp;&amp;, ||, ; and &gt; redirects all work: cat skills.txt | grep React</M>,
+      <M>Tab completes · ↑/↓ history · Ctrl+C interrupts · Ctrl+D ends input · Ctrl+L clears</M>,
+      <>
+        <A>sandbox</A>{' '}
+        <M>
+          a real Linux shell in a throwaway VM: nothing here can touch your computer or this site. sudo password:
+        </M>{' '}
+        <C>{SANDBOX_PASSWORD}</C>
+      </>,
+      <>
+        <M>{'        '}break it on purpose (sudo rm -rf --no-preserve-root /, :(){'{'} :|:&amp; {'}'};:, sudo dd if=/dev/zero of=/dev/sda), then</M>{' '}
+        <C>restore</C>
+      </>,
       <>
         <M>tip: press</M> <A>{isMac ? '⌘K' : 'Ctrl K'}</A> <M>anywhere to jump around</M>
       </>,
     ],
 
     man: ({ args, sh }) => {
-      const name = args[0]?.toLowerCase()
+      const name = args.find((a) => !a.startsWith('-'))?.toLowerCase()
+      if (args.includes('-k')) return [`${name ?? ''}: nothing appropriate.`]
       if (!name) return { err: ['What manual page do you want?', "For example, try 'man man'."] }
-      if (sh.aliases[name]) return [`${name} is an alias for '${sh.aliases[name]}'. Try: man ${sh.aliases[name].split(' ')[0]}`]
-      const page = MAN[ALIASES[name] ?? name]
+      if (Object.hasOwn(sh.aliases, name)) return [`${name} is an alias for '${sh.aliases[name]}'. Try: man ${sh.aliases[name].split(' ')[0]}`]
+      const key = Object.hasOwn(ALIASES, name) ? ALIASES[name] : name
+      const page = Object.hasOwn(MAN, key) ? MAN[key] : null
       if (!page) return { err: [`No manual entry for ${name}`], code: 16 }
       return [
         <M>{`${name.toUpperCase()}(1)`.padEnd(24)}User Commands</M>,
@@ -176,40 +228,22 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       ]
     },
 
-    which: ({ args, sh, commands: all }) => {
-      const out = []
-      let code = 0
-      for (const a of args) {
-        if (sh.aliases[a]) out.push(`${a}: aliased to ${sh.aliases[a]}`)
-        else if (BUILTINS.includes(a)) out.push(`${a}: shell built-in command`)
-        else if (Object.hasOwn(all, a)) out.push(`/bin/${a}`)
-        else {
-          out.push(`which: no ${a} in (${sh.env.PATH})`)
-          code = 1
-        }
-      }
-      return { out, code }
-    },
-
-    type: ({ args, sh, commands: all }) => {
-      const out = []
-      const err = []
-      for (const a of args) {
-        if (sh.aliases[a]) out.push(`${a} is aliased to \`${sh.aliases[a]}'`)
-        else if (BUILTINS.includes(a)) out.push(`${a} is a shell builtin`)
-        else if (Object.hasOwn(all, a)) out.push(`${a} is /bin/${a}`)
-        else err.push(`bash: type: ${a}: not found`)
-      }
-      return { out, err }
-    },
-
     clear: () => ({ clear: true }),
+    test: async ({ args, rt, ctx }) => ({ code: await rt.builtins.test(args, ctx) }),
+    '[': async ({ args, rt, ctx }) => ({ code: await rt.builtins['['](args, ctx) }),
+    true: () => [],
+    false: () => ({ code: 1 }),
 
-    whoami: () => [
+    // The portfolio's whoami introduces me; scripts and other users get the real answer.
+    whoami: ({ sh, piped }) => {
+      if (!accounts(sh).users[sh.user]) return { err: [`whoami: cannot find name for user ID ${sh.user === 'root' ? 0 : 1000}`] }
+      if (piped || sh.user !== 'sparsh') return [sh.user]
+      return [
       <A>{`${profile.first} ${profile.last}`}</A>,
       `Full-stack engineer, SDE intern at ${profile.badge.org}`,
       <M>CSE at Chitkara University, class of 2027</M>,
-    ],
+      ]
+    },
 
     projects: () => [
       ...PROJECT_LIST.map(([dir, desc, isLive]) => (
@@ -349,33 +383,6 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       ]
     },
 
-    // sudo never fails silently: one easter egg gets through, everything else
-    // is refused the way a real box refuses a user outside sudoers.
-    sudo: ({ args }) => {
-      const text = args.join(' ')
-      if (!args.length) return { err: ['usage: sudo -h | -K | -k | -V', 'usage: sudo [-u user] command'], code: 1 }
-      if (/\bhire\b/.test(text))
-        return [
-          <M>[sudo] password for recruiter: ********</M>,
-          <>
-            <A>Access granted.</A> Sparsh has been added to your shortlist.
-          </>,
-          <>
-            <M>next step:</M> <C>resume</C> <M>or</M> <C>contact</C>
-          </>,
-        ]
-      if (text === 'make me a sandwich') return ['Okay.']
-      if (['su', '-i', '-s', 'bash', 'sh', '-l'].includes(args[0])) return { err: ['sudo: a password is required'] }
-      const out = [
-        <M>[sudo] password for sparsh: ********</M>,
-        'sparsh is not in the sudoers file.  This incident will be reported.',
-      ]
-      if (args[0] === 'rm' && /-\w*r\w*f|-\w*f\w*r/.test(text))
-        out.push(<M>(even root couldn&apos;t delete this portfolio. it took months to build 🙂)</M>)
-      else out.push(<M>(the one sudo that works: sudo hire sparsh)</M>)
-      return { err: out, code: 1 }
-    },
-
     activity: () => activity(),
 
     open: ({ args, sh }) => {
@@ -392,9 +399,10 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
       }
 
       // A path: the resume PDF or a project folder.
-      const segs = resolvePath(sh.cwd, raw.replace(/^~/, sh.env.HOME))
-      const node = getNode(sh.fs, segs)
-      if (node?.binary) {
+      const found = lookup(sh, raw.replace(/^~/, sh.env.HOME ?? ''))
+      const segs = found.segs
+      const node = found.node
+      if (node?.pdf) {
         setTimeout(() => downloadFile(profile.resume.file), 250)
         return [<>opening <C>{segs[segs.length - 1]}</C>…</>]
       }
@@ -421,7 +429,7 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
         setTimeout(() => openExternal(other.live ?? other.code), 200)
         return [<>opening <C>{name}</C> <M>in a new tab…</M></>]
       }
-      if (node?.type === 'file') return coreutils.cat({ args: [raw], sh, piped: false })
+      if (node?.type === 'file') return [<M>{raw} is a file, not a project. read it with: cat {raw}</M>]
       return {
         err: [<R>open: no project named &quot;{name}&quot;</R>],
         out: [
@@ -439,9 +447,9 @@ export function createCommands({ theme, setTheme, focusProject, jumpTo, isMac })
     },
   }
 
-  Object.assign(commands, coreutils, createGit(), createExtras({ theme }))
+  Object.assign(commands, coreutils, createGit(), createExtras({ theme }), createSystem())
 
-  for (const [alias, target] of Object.entries(ALIASES)) commands[alias] = commands[target]
+  for (const [alias, target] of Object.entries(ALIASES)) if (commands[target]) commands[alias] = commands[target]
   return commands
 }
 
@@ -456,15 +464,11 @@ const ALIASES = {
   nvim: 'vim',
   nano: 'vim',
   emacs: 'vim',
-  logout: 'exit',
-  shutdown: 'reboot',
-  halt: 'reboot',
-  poweroff: 'reboot',
-  htop: 'top',
   python3: 'python',
   pip: 'python',
   javac: 'java',
-  wget: 'curl',
+  egrep: 'grep',
+  fgrep: 'grep',
   fastfetch: 'neofetch',
   'xdg-open': 'open',
   reset: 'clear',

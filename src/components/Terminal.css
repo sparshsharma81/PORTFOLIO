@@ -111,3 +111,80 @@
   background: var(--amber);
   color: var(--panel);
 }
+
+/* ---------- sandbox VM ---------- */
+.p-root b {
+  color: var(--rose);
+}
+.ok {
+  color: var(--cyan);
+}
+/* Passwords: typed but never shown, like a real tty. */
+.input-row input.masked {
+  color: transparent;
+  text-shadow: none;
+}
+.term-badge {
+  margin-left: 10px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--cyan);
+}
+.term-reset {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.term-reset:hover:not(:disabled) {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+}
+.term-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.term-off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--well);
+  outline: none;
+}
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.power:hover {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+}
+.power span {
+  color: var(--amber);
+  font-size: 16px;
+}
+.chips button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .term-badge {
+    display: none;
+  }
+}

@@ -12,12 +12,52 @@ const clock = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.get
 const tzName = (d) =>
   new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value ?? ''
 
+function strftime(fmt, d) {
+  const day = d.toLocaleString('en-US', { weekday: 'long' })
+  const mon = d.toLocaleString('en-US', { month: 'long' })
+  const start = new Date(d.getFullYear(), 0, 0)
+  const map = {
+    Y: d.getFullYear(),
+    y: String(d.getFullYear()).slice(2),
+    m: pad2(d.getMonth() + 1),
+    d: pad2(d.getDate()),
+    e: String(d.getDate()).padStart(2),
+    H: pad2(d.getHours()),
+    I: pad2(d.getHours() % 12 || 12),
+    M: pad2(d.getMinutes()),
+    S: pad2(d.getSeconds()),
+    p: d.getHours() < 12 ? 'AM' : 'PM',
+    s: Math.floor(d.getTime() / 1000),
+    N: String(d.getMilliseconds() * 1e6).padStart(9, '0'),
+    A: day,
+    a: day.slice(0, 3),
+    B: mon,
+    b: mon.slice(0, 3),
+    h: mon.slice(0, 3),
+    j: String(Math.floor((d - start) / 86400000)).padStart(3, '0'),
+    u: d.getDay() || 7,
+    w: d.getDay(),
+    Z: tzName(d),
+    z: (() => {
+      const o = -d.getTimezoneOffset()
+      return `${o < 0 ? '-' : '+'}${pad2(Math.floor(Math.abs(o) / 60))}${pad2(Math.abs(o) % 60)}`
+    })(),
+    F: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
+    T: clock(d),
+    D: `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${String(d.getFullYear()).slice(2)}`,
+    R: `${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
+    n: '\n',
+    t: '\t',
+    '%': '%',
+  }
+  return fmt.replace(/%([a-zA-Z%])/g, (m, c) => (c in map ? String(map[c]) : m))
+}
+
 function upFor(sh) {
-  const mins = Math.max(1, Math.round((Date.now() - sh.startedAt) / 60000))
+  const mins = Math.max(1, Math.round((Date.now() - sh.vm.bootedAt) / 60000))
   return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}:${pad2(mins % 60)}`
 }
 
-const SANDBOX = <M>(simulated: this terminal runs in your browser)</M>
 const totalCommits = () => activityRows.reduce((sum, r) => sum + r.counts.reduce((a, b) => a + b, 0), 0)
 
 const FORTUNES = [
@@ -132,8 +172,11 @@ function demoNote(repo) {
 
 export function createExtras({ theme }) {
   return {
-    date: () => {
-      const d = new Date()
+    date: ({ args }) => {
+      const d = args.includes('-u') || args.includes('--utc') ? new Date(Date.now() + new Date().getTimezoneOffset() * 60000) : new Date()
+      const fmt = args.find((a) => a.startsWith('+'))
+      if (fmt) return [strftime(fmt.slice(1), d)]
+      if (args.includes('-s') || args.includes('--set')) return { err: ['date: cannot set date: Operation not permitted'] }
       const day = d.toLocaleString('en-US', { weekday: 'short' })
       const mon = d.toLocaleString('en-US', { month: 'short' })
       return [`${day} ${mon} ${String(d.getDate()).padStart(2)} ${clock(d)} ${tzName(d)} ${d.getFullYear()}`]
@@ -178,60 +221,6 @@ export function createExtras({ theme }) {
       return ['Linux']
     },
 
-    hostname: () => ['portfolio'],
-    id: () => ['uid=1000(sparsh) gid=1000(sparsh) groups=1000(sparsh),100(developers)'],
-    who: () => [`sparsh   ttys001      ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`],
-
-    env: ({ sh }) => Object.entries(sh.env).map(([k, v]) => `${k}=${v}`),
-    printenv: ({ args, sh }) =>
-      args.length ? args.filter((k) => k in sh.env).map((k) => sh.env[k]) : Object.entries(sh.env).map(([k, v]) => `${k}=${v}`),
-    export: ({ args, sh }) => {
-      if (!args.length) return Object.entries(sh.env).map(([k, v]) => `declare -x ${k}="${v}"`)
-      for (const a of args) {
-        const [k, ...v] = a.split('=')
-        if (!/^[A-Za-z_]\w*$/.test(k)) return { err: [`bash: export: \`${a}': not a valid identifier`] }
-        if (v.length) sh.env[k] = v.join('=')
-      }
-      return []
-    },
-    unset: ({ args, sh }) => {
-      args.forEach((k) => delete sh.env[k])
-      return []
-    },
-
-    alias: ({ args, sh }) => {
-      if (!args.length) return Object.entries(sh.aliases).map(([k, v]) => `alias ${k}='${v}'`)
-      const out = []
-      const text = args.join(' ')
-      const m = /^([\w.-]+)=(.*)$/s.exec(text)
-      if (m) sh.aliases[m[1]] = m[2]
-      else for (const a of args) out.push(a in sh.aliases ? `alias ${a}='${sh.aliases[a]}'` : `bash: alias: ${a}: not found`)
-      return out
-    },
-    unalias: ({ args, sh }) => {
-      for (const a of args) {
-        if (!(a in sh.aliases)) return { err: [`bash: unalias: ${a}: not found`] }
-        delete sh.aliases[a]
-      }
-      return []
-    },
-
-    history: ({ args, sh }) => {
-      if (args[0] === '-c') {
-        sh.history.length = 0
-        return []
-      }
-      const n = Number(args[0]) || sh.history.length
-      const start = Math.max(0, sh.history.length - n)
-      return sh.history.slice(start).map((h, i) => (
-        <>
-          <M>{String(start + i + 1).padStart(5)}</M>
-          {'  '}
-          {h}
-        </>
-      ))
-    },
-
     neofetch: ({ sh }) => {
       const art = [
         '        .--.      ',
@@ -244,10 +233,10 @@ export function createExtras({ theme }) {
       ]
       const info = [
         <>
-          <A>sparsh</A>@<A>portfolio</A>
+          <A>{sh.user}</A>@<A>{sh.vm.hostname}</A>
         </>,
         <M>----------------</M>,
-        ['OS', 'PortfolioOS 1.0 (React 19 + Vite 7)'],
+        ['OS', 'PortfolioOS 1.0 (sandboxed Linux in your browser)'],
         ['Host', `Chitkara University · CSE, class of 2027`],
         ['Role', `${profile.badge.short} @ ${profile.badge.org}`],
         ['Uptime', upFor(sh)],
@@ -287,82 +276,6 @@ export function createExtras({ theme }) {
       )
       return out
     },
-
-    ps: ({ args }) => {
-      const rows = [
-        ['1', 'init'],
-        ['1042', 'bash'],
-        ['1337', 'node vite --port 5173'],
-        ['2024', 'curiosity --daemon'],
-        ['2025', 'leetcode --daily'],
-        ['4004', 'ps'],
-      ]
-      const all = args.some((a) => a.includes('a') || a.includes('e'))
-      return [<M>{'  PID TTY          TIME CMD'}</M>, ...(all ? rows : rows.slice(1, 2).concat(rows.slice(-1))).map(([pid, cmd]) => `${pid.padStart(5)} ttys001  00:00:0${cmd.length % 10} ${cmd}`)]
-    },
-
-    top: ({ sh }) => [
-      `top - ${clock(new Date())} up ${upFor(sh)},  1 user,  load average: 0.08, 0.03, 0.01`,
-      'Tasks:   6 total,   2 running,   4 sleeping',
-      '',
-      <M>{'  PID USER      %CPU %MEM COMMAND'}</M>,
-      ' 2025 sparsh    42.0  8.1 leetcode --daily',
-      ' 1337 sparsh    31.5 12.4 node vite --port 5173',
-      ' 2024 sparsh    18.2  3.3 curiosity --daemon',
-      '  777 sparsh     6.6  1.0 coffee --refill',
-      '    1 root       0.0  0.1 init',
-      SANDBOX,
-    ],
-
-    kill: ({ args }) => {
-      const pid = args.find((a) => !a.startsWith('-'))
-      if (!pid) return { err: ['kill: usage: kill [-s sigspec | -n signum | -sigspec] pid'] }
-      if (pid === '2024') return { err: ['bash: kill: (2024) - Operation not permitted: curiosity cannot be killed'] }
-      return { err: [`bash: kill: (${pid}) - Operation not permitted`] }
-    },
-
-    df: () => [
-      <M>Filesystem      Size  Used Avail Use% Mounted on</M>,
-      'portfolio-fs    9.0G  6.6G  2.4G  73% /',
-      'tmpfs           512M     0  512M   0% /tmp',
-    ],
-    free: () => [
-      <M>{'               total        used        free'}</M>,
-      'Mem:            16Gi        11Gi       5.0Gi',
-      'Swap:          2.0Gi          0B       2.0Gi',
-    ],
-
-    ping: ({ args }) => {
-      const host = args.find((a) => !a.startsWith('-'))
-      if (!host) return { err: ['ping: usage error: Destination address required'], code: 2 }
-      const times = [0, 1, 2, 3].map(() => (18 + Math.random() * 14).toFixed(1))
-      return [
-        `PING ${host}: 56 data bytes`,
-        ...times.map((t, i) => `64 bytes from ${host}: icmp_seq=${i} ttl=56 time=${t} ms`),
-        `--- ${host} ping statistics ---`,
-        '4 packets transmitted, 4 packets received, 0.0% packet loss',
-        SANDBOX,
-      ]
-    },
-
-    curl: ({ args }) =>
-      args.length
-        ? {
-            err: [`curl: (7) Failed to connect to ${args.find((a) => !a.startsWith('-')) ?? 'host'}: network is sandboxed here`],
-            out: [
-              <>
-                <M>to visit a project, try</M> <C>open aura</C> <M>or</M> <C>gh browse</C>
-              </>,
-            ],
-            code: 7,
-          }
-        : { err: ["curl: try 'curl --help' for more information"], code: 2 },
-
-    ssh: ({ args }) => ({
-      err: [`ssh: connect to host ${args.find((a) => !a.startsWith('-')) ?? 'localhost'} port 22: Connection refused`],
-      out: [<M>this is a portfolio, not a server. try contact instead.</M>],
-      code: 255,
-    }),
 
     node: ({ args }) =>
       args[0] === '-v' || args[0] === '--version'
@@ -407,7 +320,13 @@ export function createExtras({ theme }) {
         }
       }
 
-      const pkg = JSON.parse(pkgNode.content)
+      let pkg
+      try {
+        pkg = JSON.parse(pkgNode.content ?? '')
+        if (typeof pkg?.scripts !== 'object' || pkg.scripts === null) pkg.scripts = {}
+      } catch (e) {
+        return { err: ['npm error code EJSONPARSE', `npm error JSON.parse Invalid package.json: ${e.message}`], code: 1 }
+      }
       const { repo } = root
       if (['install', 'i', 'ci', 'add'].includes(sub)) {
         const count = { next: 389, node: 214, vite: 162 }[repo.kind] ?? 200
@@ -419,7 +338,7 @@ export function createExtras({ theme }) {
           ...Object.entries(pkg.scripts).flatMap(([k, v]) => [`  ${k}`, `    ${v}`]),
         ]
       const name = sub === 'run' || sub === 'run-script' ? script : sub
-      const cmd = pkg.scripts[name]
+      const cmd = Object.hasOwn(pkg.scripts, name) ? String(pkg.scripts[name]) : undefined
       if (!cmd) {
         if (!['start', 'test', 'build', 'dev'].includes(name) && sub !== 'run')
           return { err: [`Unknown command: "${sub}"`, '', 'To see a list of supported npm commands, run:', '  npm help'], code: 1 }
@@ -493,45 +412,21 @@ export function createExtras({ theme }) {
       </>,
     ],
 
-    exit: () => [
-      'logout',
-      <>
-        <M>there is no escape. but you can always</M> <C>contact</C> <M>me 🙂</M>
-      </>,
-    ],
-
-    reboot: ({ name }) => ({ err: [`${name}: must be superuser.`] }),
-
     make: ({ args }) => {
       if (args.join(' ') === 'me a sandwich') return ['What? Make it yourself.']
       if (!args.length) return { err: ['make: *** No targets specified and no makefile found.  Stop.'], code: 2 }
       return { err: [`make: *** No rule to make target '${args[0]}'.  Stop.`], code: 2 }
     },
 
-    sleep: () => [],
-    true: () => [],
-    false: () => ({ code: 1 }),
-
     seq: ({ args }) => {
-      const nums = args.map(Number)
-      if (!nums.length || nums.some(Number.isNaN)) return { err: ['seq: missing operand'] }
-      const [first, last] = nums.length === 1 ? [1, nums[0]] : nums
+      const nums = args.filter((a) => !/^-[sw]$/.test(a)).map(Number)
+      if (!nums.length || nums.some(Number.isNaN)) return { err: ['seq: missing operand', "Try 'seq --help' for more information."] }
+      const [first, step, last] = nums.length === 1 ? [1, 1, nums[0]] : nums.length === 2 ? [nums[0], 1, nums[1]] : nums
+      if (!step) return { err: ["seq: invalid Zero increment value: '0'"] }
+      if (Math.abs((last - first) / step) > 100000) return { err: ['seq: too many numbers (sandbox limit: 100000)'] }
       const out = []
-      for (let n = first; n <= last && out.length < 500; n++) out.push(String(n))
+      for (let n = first; step > 0 ? n <= last : n >= last; n += step) out.push(String(Number(n.toFixed(10))))
       return out
-    },
-
-    yes: ({ args }) => [...Array(12).fill(args.join(' ') || 'y'), <M>^C</M>],
-
-    base64: ({ args, stdin }) => {
-      const decode = args.includes('-d') || args.includes('--decode')
-      const text = (stdin ?? []).join('\n')
-      try {
-        if (decode) return [new TextDecoder().decode(Uint8Array.from(atob(text.trim()), (c) => c.charCodeAt(0))).replace(/\n$/, '')]
-        return [btoa(String.fromCharCode(...new TextEncoder().encode(text + '\n')))]
-      } catch {
-        return { err: ['base64: invalid input'] }
-      }
     },
 
     cowsay: ({ args, stdin }) => {
