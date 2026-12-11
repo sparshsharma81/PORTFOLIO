@@ -30,7 +30,7 @@ import { awk, awkReadsInput } from './awk.js'
 import { note } from './machine.js'
 
 // My own files in ~. Deleting them earns a comment.
-const PORTFOLIO_FILES = ['README.md', 'about.txt', 'contact.txt', 'skills.txt', 'experience.txt', 'projects', 'Sparsh_Sharma_Resume.pdf']
+const PORTFOLIO_FILES = ['README.md', 'about.txt', 'contact.txt', 'skills.txt', 'experience.txt', 'projects', 'Sparsh_Sharma_v6.pdf']
 
 /** Splits flags from arguments. Options in `withValue` take the next word, e.g. `-n 5`. */
 export function parseOpts(args, withValue = []) {
