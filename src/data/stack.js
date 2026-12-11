@@ -15,8 +15,9 @@ export const coreStack = [
 export const alsoShipped = [
   { area: 'frontend', items: 'Redux Toolkit, Zustand, TanStack Query, shadcn/ui' },
   { area: 'backend', items: 'Hono, Spring Boot, REST APIs, JWT auth' },
-  { area: 'data', items: 'PostgreSQL, MySQL, Prisma, JPA and Hibernate' },
-  { area: 'platforms', items: 'Appwrite, Clerk, Cloudinary, Vonage, Vercel, Docker, AWS' },
+  { area: 'data', items: 'PostgreSQL, MySQL, Redis, Prisma, JPA and Hibernate' },
+  { area: 'perf', items: 'k6 and autocannon load tests, pino logging, rate limiting' },
+  { area: 'platforms', items: 'Appwrite, Clerk, Cloudinary, Vonage, Vercel, Render, Docker, AWS' },
   { area: 'also', items: 'Python, C and C++, Git, Postman, Linux' },
 ]
 

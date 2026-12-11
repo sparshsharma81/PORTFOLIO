@@ -231,6 +231,43 @@ details.feat .nxt li::before {
   content: '→';
   color: var(--violet);
 }
+details.feat .rt-wrap {
+  overflow-x: auto;
+}
+details.feat .rt {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 12.5px/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+details.feat .rt th,
+details.feat .rt td {
+  text-align: left;
+  padding: 5px 10px 5px 0;
+  border-bottom: 1px dashed var(--line);
+  vertical-align: top;
+}
+details.feat .rt thead th {
+  font-weight: 400;
+  color: var(--muted);
+}
+details.feat .rt tbody th {
+  font-weight: 400;
+  color: var(--text-2);
+}
+details.feat .rt td {
+  color: var(--muted);
+  white-space: nowrap;
+}
+details.feat .rt td:last-child {
+  color: var(--cyan);
+}
+details.feat .rt-note {
+  font: 400 11.5px var(--mono);
+  color: var(--muted);
+  margin-top: 8px;
+}
 
 .links {
   display: flex;

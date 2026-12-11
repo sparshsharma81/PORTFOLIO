@@ -13,7 +13,7 @@ export const capabilities = [
   {
     icon: '⇄',
     title: 'Real-time systems',
-    text: 'Socket.IO messaging, online presence and live notifications, persisted in MongoDB.',
+    text: 'Socket.IO messaging, presence and notifications, with Redis caching, load-tested at 200 concurrent users.',
     evidence: [
       { label: 'Aura++', id: 'p-aura' },
       { label: 'Chat', id: 'p-chat' },

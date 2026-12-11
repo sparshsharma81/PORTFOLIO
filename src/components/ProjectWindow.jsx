@@ -80,7 +80,32 @@ export default function ProjectWindow({ project }) {
               {project.readme.map((block) => (
                 <Fragment key={block.title}>
                   <h4>{block.title}</h4>
-                  {block.text ? (
+                  {block.table ? (
+                    <div className="rt-wrap">
+                      <table className="rt">
+                        <thead>
+                          <tr>
+                            {block.table.head.map((h) => (
+                              <th key={h} scope="col">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {block.table.rows.map(([label, ...cells]) => (
+                            <tr key={label}>
+                              <th scope="row">{label}</th>
+                              {cells.map((c, i) => (
+                                <td key={block.table.head[i + 1]}>{c}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {block.note && <p className="rt-note">{block.note}</p>}
+                    </div>
+                  ) : block.text ? (
                     <p>{block.text}</p>
                   ) : (
                     <ul className={block.tone}>

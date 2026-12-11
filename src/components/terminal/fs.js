@@ -343,6 +343,12 @@ function projectReadme(entry) {
       lines.push(`## ${section.title}`)
       if (section.text) lines.push(section.text)
       for (const item of section.items || []) lines.push(`- ${item}`)
+      if (section.table) {
+        const { head, rows } = section.table
+        lines.push(`| ${head.join(' | ')} |`, `|${head.map(() => ' --- |').join('')}`)
+        for (const row of rows) lines.push(`| ${row.join(' | ')} |`)
+        if (section.note) lines.push('', `_${section.note}_`)
+      }
       lines.push('')
     }
     lines.push('## stack', p.tags.join(', '), '', `${p.built}`, '')

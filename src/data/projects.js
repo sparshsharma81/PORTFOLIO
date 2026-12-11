@@ -7,12 +7,12 @@ export const projects = [
     name: 'Aura++',
     live: true,
     eager: true,
-    tagline: 'Instagram-style social platform',
+    tagline: 'Real-time social platform, load-tested at 200 users',
     built: 'solo build · 76 commits · Sep 2025 – Mar 2026',
     description:
-      'Photo posts, likes, comments, bookmarks, follows and direct messages, with every interaction pushed to the other user in real time.',
-    tags: ['React', 'Redux Toolkit', 'Node.js', 'Express', 'MongoDB', 'Socket.IO', 'Cloudinary', 'JWT'],
-    flow: ['React + Redux', '⇄', 'Express API', '⇄', 'MongoDB', '+', 'Socket.IO', '+', 'Cloudinary'],
+      'Posts, likes, comments, follows and live chat. After building it, I benchmarked the backend, fixed the bottlenecks and hardened it: 8× the throughput and p95 latency down from 18.5 s to 390 ms at 200 concurrent users.',
+    tags: ['React', 'Redux Toolkit', 'Node.js', 'Express', 'MongoDB', 'Redis', 'Socket.IO', 'Cloudinary', 'zod', 'JWT', 'k6'],
+    flow: ['React + Redux', '⇄', 'Express API', '⇄', 'Redis cache', '⇄', 'MongoDB', '+', 'Socket.IO', '+', 'Cloudinary'],
     views: [
       {
         file: 'app.png',
@@ -43,8 +43,9 @@ export const projects = [
         title: 'what it does',
         items: [
           'Photo posts with likes, comments, bookmarks and a profile grid',
-          'Follows, private accounts and follower lists',
-          'Real-time direct messages, online status and live notifications',
+          'Follows, private accounts and a personalized feed',
+          'Real-time one-to-one and multi-room chat, online status and live notifications',
+          'Infinite scroll on the feed, profiles and comments',
           'Admin tools to remove users and filter comments',
         ],
       },
@@ -52,9 +53,82 @@ export const projects = [
         title: 'how it works',
         items: [
           'React client with Redux Toolkit, persisted across reloads',
-          'Express and Mongoose API, with Socket.IO for messages, presence and notifications',
-          'Uploads pass through Multer, get resized by Sharp and are stored on Cloudinary',
-          'JWT in HTTP-only cookies, bcrypt hashing and protected routes',
+          'REST API on Express and Mongoose for users, posts, comments, likes and follows',
+          'Socket.IO for messages, presence and notifications',
+          'Uploads pass through Multer, get optimized and are stored on Cloudinary',
+          'bcrypt-hashed passwords and JWT sessions in HTTP-only cookies',
+          'Frontend on Vercel, backend on Render, with MongoDB Atlas and Upstash Redis',
+        ],
+      },
+      {
+        title: 'pagination: the biggest bottleneck',
+        items: [
+          'Every feed post loaded all of its comments and their authors, and a profile loaded every post with every comment',
+          'Replaced embedded comment arrays with a comment count, and added keyset (cursor) pagination on compound MongoDB indexes',
+          'Feed payload shrank 92% (121 KB → 9.4 KB) and profile payload 95% (511 KB → 23 KB)',
+          'Profile p95 latency dropped from 819 ms to 84 ms',
+        ],
+      },
+      {
+        title: 'redis caching',
+        items: [
+          'Read-through cache for feeds, profiles and post details',
+          'Entries are cleared on every write (post, like, comment, follow, profile update), so nobody sees stale data',
+          'If Redis goes down, reads fall back to MongoDB',
+          'Cached feed p95 went from 563 ms to about 16 ms',
+        ],
+      },
+      {
+        title: 'load testing with k6',
+        items: [
+          '200 virtual users browsing feeds, opening posts, liking and chatting over live Socket.IO connections',
+          'Throughput rose from 23.9 to 195.8 requests/sec (8×)',
+          'p95 latency fell from 18.5 s to 390 ms, and the error rate from 0.70% to 0%',
+          'Chat latency cut by 35% by profiling Socket.IO handlers and indexing the message queries',
+        ],
+      },
+      {
+        title: 'security hardening',
+        items: [
+          'Found and fixed a NoSQL-injection login bypass that let a crafted request sign in as another user',
+          'zod validation on 11 write endpoints',
+          'Redis-backed rate limits that hold across server instances: login blocks at the 11th failure, chat at the 31st message a minute',
+          'Audited the code and git history for leaked secrets, and moved all config to environment variables',
+        ],
+      },
+      {
+        title: 'reliability',
+        items: [
+          'Stopped Redis in the middle of a load test: zero errors, the app kept serving from MongoDB',
+          'pino structured logs with request IDs and response times, so any request can be traced end to end',
+          'A /health endpoint checks MongoDB and Redis and reports ok, degraded or error',
+        ],
+      },
+      {
+        title: 'results at a glance',
+        table: {
+          head: ['metric', 'before', 'after'],
+          rows: [
+            ['Feed payload', '121 KB', '9.4 KB (−92%)'],
+            ['Profile payload', '511 KB', '23 KB (−95%)'],
+            ['Profile p95 latency', '819 ms', '84 ms'],
+            ['Cached feed p95 latency', '563 ms', '~16 ms'],
+            ['Throughput, 200 users', '23.9 req/s', '195.8 req/s (8×)'],
+            ['p95 latency, 200 users', '18.5 s', '390 ms'],
+            ['Error rate, 200 users', '0.70%', '0%'],
+            ['Errors with Redis down', '—', '0'],
+          ],
+        },
+        note: 'Measured locally against seeded test data, with MongoDB and Redis in Docker.',
+      },
+      {
+        title: 'what I learned',
+        tone: 'nxt',
+        items: [
+          'Measure first: the real bottleneck, comments embedded in every post, was not where I expected',
+          'Caching is easy; keeping the cache correct when users post, like or follow is the real work',
+          'Design for failure: plan what happens when each dependency breaks',
+          'One unvalidated login field allowed a full account bypass, so every input gets validated now',
         ],
       },
       { title: 'documented', text: "8 diagrams and 22 component walkthroughs in the repo's docs folder." },
@@ -65,7 +139,7 @@ export const projects = [
       { label: 'Source', href: 'https://github.com/sparshsharma81/Aura' },
       { label: 'Design docs', href: 'https://github.com/sparshsharma81/Aura/tree/main/docs' },
     ],
-    keywords: 'aura social react socket',
+    keywords: 'aura social react socket redis cache k6 load test performance security',
   },
   {
     id: 'wow',
@@ -359,7 +433,7 @@ export const projects = [
 export const archive = [
   { year: 2026, name: 'WOW', stack: ['Next.js', 'TypeScript', 'Hono', 'Appwrite'], commits: 49, live: 'https://sparshwow.vercel.app', code: 'https://github.com/sparshsharma81/WOW' },
   { year: 2025, name: 'Job portal', stack: ['Spring Boot', 'JPA', 'MySQL', 'Thymeleaf'], commits: 2, code: 'https://github.com/sparshsharma81/Job-Application-' },
-  { year: 2025, name: 'Aura++', stack: ['React', 'Redux', 'Express', 'MongoDB', 'Socket.IO'], commits: 76, live: 'https://sparshaura.vercel.app', code: 'https://github.com/sparshsharma81/Aura' },
+  { year: 2025, name: 'Aura++', stack: ['React', 'Redux', 'Express', 'MongoDB', 'Redis', 'Socket.IO'], commits: 76, live: 'https://sparshaura.vercel.app', code: 'https://github.com/sparshsharma81/Aura' },
   { year: 2025, name: 'BEE', stack: ['Node.js', 'Express', 'MongoDB', 'Docker', 'AWS'], commits: 70, code: 'https://github.com/sparshsharma81/BEE' },
   { year: 2025, name: 'CareCall', stack: ['Next.js', 'Prisma', 'PostgreSQL', 'Clerk', 'Vonage'], commits: 25, live: 'https://sparsh3.vercel.app', code: 'https://github.com/sparshsharma81/carecall' },
   { year: 2025, name: 'EduConnect', stack: ['Next.js', 'Prisma', 'PostgreSQL', 'Clerk', 'Vonage'], commits: 97, live: 'https://sparsh2.vercel.app', code: 'https://github.com/sparshsharma81/EduConnect' },
