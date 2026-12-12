@@ -45,7 +45,7 @@ npm run lint      # run ESLint
 ├── index.html               # page shell, meta tags and fonts
 ├── public/
 │   ├── favicon.svg
-│   ├── Sparsh_Sharma_Resume.pdf   # resume served for download
+│   ├── Sparsh_Sharma.pdf   # resume served for download
 │   └── assets/              # project screenshots and diagrams (WebP)
 └── src/
     ├── main.jsx             # entry point
@@ -73,7 +73,7 @@ Screenshots go in `public/assets/` and are referenced from `projects.js`.
 
 ### Updating the resume
 
-The resume is linked from the nav bar, the hero, the contact section, the command palette and the terminal (`resume` / `cv`). To update it, replace `public/Sparsh_Sharma_Resume.pdf` with the new PDF (same filename) and change `resume.updated` in `src/data/profile.js`.
+The resume is linked from the nav bar, the hero, the contact section, the command palette and the terminal (`resume` / `cv`). To update it, replace `public/Sparsh_Sharma.pdf` with the new PDF (same filename) and change `resume.updated` in `src/data/profile.js`.
 
 ## Deploying
 

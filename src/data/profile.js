@@ -15,7 +15,7 @@ export const profile = {
   leetcode: { handle: 'spaarsh', url: 'https://leetcode.com/u/spaarsh/', solved: '800+' },
   linkedin: { handle: 'sparsh-sharma', url: 'https://www.linkedin.com/in/sparsh-sharma-7a4449296' },
   // The PDF lives in public/. To update it, replace that file and bump `updated`.
-  resume: { file: 'Sparsh_Sharma_v6.pdf', updated: 'Nov 2026', pages: 1 },
+  resume: { file: 'Sparsh_Sharma.pdf', updated: 'Nov 2026', pages: 1 },
   location: 'Pune, India',
   timeZone: 'Asia/Kolkata',
   availability: 'Open to internships and graduate software engineering roles. Email is the fastest way to reach me.',
